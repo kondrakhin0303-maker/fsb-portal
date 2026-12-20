@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
 </head>
 <body>
@@ -657,14 +657,14 @@
                 <span class="step__num">01</span>
                 <div>
                   <h3>Рапорт</h3>
-                  <p>Заполните установленную форму заявления ниже (IC и OOC). Заявки принимаются строго по форме.</p>
+                  <p>Заполните форму на сайте и выберите подразделение, в котором хотите служить.</p>
                 </div>
               </li>
               <li class="step reveal" style="--d:80ms">
                 <span class="step__num">02</span>
                 <div>
                   <h3>Собеседование</h3>
-                  <p>Офицер академии свяжется с вами в Discord в течение 48 часов и задаст несколько вопросов.</p>
+                  <p>Дежурный офицер свяжется с вами во ВКонтакте в течение 48 часов и задаст несколько вопросов.</p>
                 </div>
               </li>
               <li class="step reveal" style="--d:160ms">
@@ -699,121 +699,89 @@
           <div class="join__form-wrap reveal" style="--d:120ms">
             <form class="form" id="joinForm" novalidate>
               <div class="form__head">
-                <h3>Заявление в Академию ФСБ</h3>
-                <p>Я, <b>[Имя Фамилия]</b>, прошу рассмотреть мою кандидатуру на поступление в Академию ФСБ. Поля со звёздочкой обязательны.</p>
+                <h3>Рапорт о приёме на службу</h3>
+                <p>Поля со звёздочкой обязательны. Данные сохраняются в вашем браузере и отправляются офицеру на локальном сервере.</p>
               </div>
 
-              <p class="form__section-title">IC</p>
               <div class="form__grid">
                 <div class="field">
-                  <label for="fIcName">Имя Фамилия *</label>
-                  <input type="text" id="fIcName" name="icName" placeholder="Например: Иван Кондрахин" maxlength="60" autocomplete="off">
-                  <span class="field__error" data-error-for="fIcName"></span>
-                </div>
-
-                <div class="field">
-                  <label for="fIcAge">Возраст *</label>
-                  <input type="number" id="fIcAge" name="icAge" placeholder="16" min="16" max="70" inputmode="numeric">
-                  <span class="field__error" data-error-for="fIcAge"></span>
-                </div>
-
-                <div class="field">
-                  <label for="fIcVk">Контактные данные (VK) *</label>
-                  <input type="text" id="fIcVk" name="icVk" placeholder="vk.com/id123456789" maxlength="120" autocomplete="off">
-                  <span class="field__error" data-error-for="fIcVk"></span>
-                </div>
-
-                <div class="field">
-                  <label for="fIcPassport">Паспорт *</label>
-                  <input type="text" id="fIcPassport" name="icPassport" placeholder="Паспорт РФ 45 00 123456" maxlength="120" autocomplete="off">
-                  <span class="field__error" data-error-for="fIcPassport"></span>
-                </div>
-
-                <div class="field">
-                  <label for="fIcLicenses">Лицензии *</label>
-                  <input type="text" id="fIcLicenses" name="icLicenses" placeholder="Водительские права кат. B, разрешение на оружие / Нет" maxlength="200" autocomplete="off">
-                  <span class="field__error" data-error-for="fIcLicenses"></span>
-                </div>
-
-                <div class="field">
-                  <label for="fIcMilitary">Военный билет *</label>
-                  <input type="text" id="fIcMilitary" name="icMilitary" placeholder="ВБ РФ 1234567 / Нет" maxlength="120" autocomplete="off">
-                  <span class="field__error" data-error-for="fIcMilitary"></span>
-                </div>
-              </div>
-
-              <p class="form__section-title">OOC</p>
-              <div class="form__grid">
-                <div class="field">
-                  <label for="fNickname">4. Игровой Nick_Name *</label>
-                  <input type="text" id="fNickname" name="nickname" placeholder="Например: Ivan_Kondr" maxlength="28" autocomplete="off">
+                  <label for="fNickname">Игровой ник / позывной *</label>
+                  <input type="text" id="fNickname" name="nickname" placeholder="Например: Сокол_52" maxlength="28" autocomplete="off">
                   <span class="field__error" data-error-for="fNickname"></span>
                 </div>
 
                 <div class="field">
-                  <label for="fLevel">5. Текущий уровень *</label>
-                  <input type="number" id="fLevel" name="level" placeholder="1" min="1" max="100" inputmode="numeric">
-                  <span class="field__error" data-error-for="fLevel"></span>
+                  <label for="fContact">ВКонтакте (VK) *</label>
+                  <input type="text" id="fContact" name="contact" placeholder="vk.com/id123456789 или @nickname" maxlength="80" autocomplete="off">
+                  <span class="field__error" data-error-for="fContact"></span>
                 </div>
 
-                <div class="field field--full">
-                  <label for="fExperience">6. Опыт в государственных структурах (если имеется)</label>
-                  <textarea id="fExperience" name="experience" rows="2" maxlength="500" placeholder="Где служили, в каком подразделении и сколько времени — или «нет»"></textarea>
+                <div class="field">
+                  <label for="fAge">Возраст *</label>
+                  <input type="number" id="fAge" name="age" placeholder="16" min="16" max="70" inputmode="numeric">
+                  <span class="field__error" data-error-for="fAge"></span>
+                </div>
+
+                <div class="field">
+                  <label for="fDivision">Желаемое подразделение *</label>
+                  <select id="fDivision" name="division">
+                    <option value="">— выберите подразделение —</option>
+                  </select>
+                  <span class="field__error" data-error-for="fDivision"></span>
+                </div>
+
+                <div class="field">
+                  <label for="fExperience">Опыт в ролевых проектах *</label>
+                  <select id="fExperience" name="experience">
+                    <option value="">— выберите вариант —</option>
+                    <option value="Нет опыта">Нет опыта</option>
+                    <option value="Меньше года">Меньше года</option>
+                    <option value="1–3 года">1–3 года</option>
+                    <option value="Больше 3 лет">Больше 3 лет</option>
+                  </select>
                   <span class="field__error" data-error-for="fExperience"></span>
                 </div>
 
+                <div class="field">
+                  <label for="fHours">Онлайн в день</label>
+                  <select id="fHours" name="hours">
+                    <option value="1–2 часа">1–2 часа</option>
+                    <option value="2–4 часа" selected>2–4 часа</option>
+                    <option value="4–6 часов">4–6 часов</option>
+                    <option value="6+ часов">6+ часов</option>
+                  </select>
+                  <span class="field__error" data-error-for="fHours"></span>
+                </div>
+
                 <div class="field field--full">
-                  <label for="fMotivation">7. Причина поступления в Академию ФСБ *</label>
-                  <textarea id="fMotivation" name="motivation" rows="3" maxlength="600" placeholder="Расскажите, почему хотите поступить и служить — минимум 20 символов"></textarea>
+                  <label for="fMotivation">Почему хотите служить в ТУ ФСБ? *</label>
+                  <textarea id="fMotivation" name="motivation" rows="4" maxlength="600" placeholder="Расскажите о себе, опыте и целях — минимум 20 символов"></textarea>
                   <div class="field__hint"><span class="field__error" data-error-for="fMotivation"></span><span class="field__counter" id="motivationCounter">0 / 600</span></div>
                 </div>
 
-                <div class="field">
-                  <label for="fCharter">8. Готовы ли вы соблюдать устав и приказы руководства? *</label>
-                  <select id="fCharter" name="charter">
-                    <option value="">— выберите —</option>
-                    <option value="Да">Да</option>
-                    <option value="Нет">Нет</option>
-                  </select>
-                  <span class="field__error" data-error-for="fCharter"></span>
-                </div>
-
-                <div class="field">
-                  <label for="fCourse">9. Готовы ли вы пройти полный курс обучения? *</label>
-                  <select id="fCourse" name="course">
-                    <option value="">— выберите —</option>
-                    <option value="Да">Да</option>
-                    <option value="Нет">Нет</option>
-                  </select>
-                  <span class="field__error" data-error-for="fCourse"></span>
-                </div>
-
                 <div class="field field--full">
-                  <label for="fViolations">10. Были ли у вас нарушения правил сервера? (если да — указать, будет проверяться) *</label>
-                  <input type="text" id="fViolations" name="violations" placeholder="Нет / опишите нарушения" maxlength="400" autocomplete="off">
-                  <span class="field__error" data-error-for="fViolations"></span>
-                </div>
-
-                <div class="field field--full">
-                  <label for="fWorkbook">11. Ваша трудовая книжка *</label>
-                  <textarea id="fWorkbook" name="workbook" rows="2" maxlength="500" placeholder="Ссылка на скриншот трудовой книжки или «отсутствует»"></textarea>
-                  <span class="field__error" data-error-for="fWorkbook"></span>
+                  <label class="checkbox" for="fAgree">
+                    <input type="checkbox" id="fAgree" name="agree">
+                    <span class="checkbox__box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                    <span>Я ознакомлен(а) с правилами проекта и уставом службы, согласен(на) на прохождение стажировки *</span>
+                  </label>
+                  <span class="field__error" data-error-for="fAgree"></span>
                 </div>
               </div>
 
               <div class="form__foot">
-                <button class="btn btn--gold" type="submit">Подать заявление <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
-                <p class="form__note">Заявки принимаются строго по установленной форме. Это ролевая заявка для проекта Live Russia — она не отправляется в государственные органы.</p>
+                <button class="btn btn--gold" type="submit">Отправить рапорт <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+                <p class="form__note">Это ролевая заявка для проекта Live Russia. Она не отправляется в государственные органы.</p>
               </div>
             </form>
 
             <div class="form-success" id="formSuccess" hidden>
               <div class="form-success__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></div>
-              <h3>Заявление принято!</h3>
+              <h3>Рапорт принят!</h3>
               <p class="form-success__text">Заявка <strong id="successId">—</strong> <span id="successStatusText">сохранена. Дежурный офицер свяжется с вами в Discord в течение 48 часов.</span></p>
               <dl class="form-success__info">
-                <div><dt>Кандидат (Имя Фамилия)</dt><dd id="successName">—</dd></div>
-                <div><dt>Направление</dt><dd id="successDivision">—</dd></div>
+                <div><dt>Кандидат</dt><dd id="successName">—</dd></div>
+                <div><dt>Подразделение</dt><dd id="successDivision">—</dd></div>
                 <div><dt>Дата</dt><dd id="successDate">—</dd></div>
               </dl>
               <div class="form-success__actions">
@@ -824,7 +792,7 @@
 
             <div class="my-apps" id="myApps" hidden>
               <div class="my-apps__head">
-                <h4>Мои заявления в этом браузере</h4>
+                <h4>Мои рапорты в этом браузере</h4>
                 <button class="link-btn link-btn--muted" type="button" id="clearApps">Очистить</button>
               </div>
               <ul class="my-apps__list" id="myAppsList"></ul>
@@ -973,10 +941,10 @@
   <!-- Уведомления -->
   <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/laws.js?v=18"></script>
-  <script src="js/binds-data.js?v=18"></script>
-  <script src="js/binds-page.js?v=18"></script>
-  <script src="js/auth.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="js/laws.js?v=19"></script>
+  <script src="js/binds-data.js?v=19"></script>
+  <script src="js/binds-page.js?v=19"></script>
+  <script src="js/auth.js?v=19"></script>
+  <script src="js/app.js?v=19"></script>
 </body>
 </html>

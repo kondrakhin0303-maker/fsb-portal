@@ -13,6 +13,7 @@
     search: '',
     filter: 'all',
     allowed: false,
+    static: false,
     user: null,
     data: { results: [], applications: [], stats: {} },
     users: [],
@@ -77,6 +78,17 @@
     });
   }
 
+  function lsRead(key, fallback) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key) || 'null');
+      return v === null || v === undefined ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  function lsWrite(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
   function setNote(text, isError) {
     if (!els.note) return;
     els.note.textContent = text;
@@ -123,13 +135,7 @@
     }
     auth.init().then(function (user) {
       state.user = user;
-      if (auth.isStatic()) {
-        state.allowed = false;
-        showGate('', 'Панель доступна в локальной версии',
-          'На GitHub Pages нет серверных данных. Запустите <code>start.bat</code> и откройте <code>http://127.0.0.1:8090/admin.html</code>.',
-          '<a class="btn btn--ghost btn--sm" href="index.html">На главную</a>');
-        return;
-      }
+      state.static = !!auth.isStatic();
       if (!user) {
         state.allowed = false;
         showGate('', 'Требуется вход',
@@ -165,6 +171,27 @@
   /* ------------------------- загрузка ------------------------- */
   function loadOverview(silent) {
     if (!state.allowed) return;
+    if (state.static) {
+      var results = lsRead('fbs_exam_results', []);
+      var decisions = lsRead('fbs_admin_result_decisions', {});
+      if (!Array.isArray(results)) results = [];
+      results = results.map(function (r) {
+        if (r && decisions && decisions[r.id]) r.decision = decisions[r.id];
+        return r;
+      });
+      var apps = lsRead('fbs_lr_applications', []);
+      var statuses = lsRead('fbs_admin_app_status', {});
+      if (!Array.isArray(apps)) apps = [];
+      apps = apps.map(function (x) {
+        if (x && statuses && statuses[x.id]) x.status = statuses[x.id];
+        return x;
+      });
+      state.data = { results: results, applications: apps, stats: {} };
+      recomputeStats();
+      renderAll();
+      if (!silent) setNote('Публичная версия: данные этого браузера (localStorage).');
+      return;
+    }
     api('/api/admin/overview').then(function (res) {
       state.data = {
         results: Array.isArray(res.results) ? res.results : [],
@@ -180,6 +207,14 @@
 
   function loadUsers(silent) {
     if (!state.allowed || !hasTag('users.manage')) return;
+    if (state.static) {
+      state.users = window.FSBAuth.adminListUsers();
+      state.roles = window.FSBAuth.roles();
+      state.permissionTags = window.FSBAuth.permissionTags();
+      renderAll();
+      if (!silent) setNote('Пользователи этого браузера (localStorage).');
+      return;
+    }
     api('/api/admin/users').then(function (res) {
       state.users = Array.isArray(res.users) ? res.users : [];
       state.roles = Array.isArray(res.roles) ? res.roles : [];
@@ -270,7 +305,7 @@
       var st = a.status || 'new';
       if (state.filter !== 'all' && st !== state.filter) return false;
       if (!q) return true;
-      return [a.id, a.icName, a.nickname, a.icVk, a.contact, a.icPassport, a.icLicenses, a.icMilitary, a.experience, a.motivation, a.violations, a.workbook, a.divisionName, a.date].join(' ').toLowerCase().indexOf(q) !== -1;
+      return [a.id, a.nickname, a.contact, a.icVk, a.icName, a.divisionName, a.division, a.experience, a.hours, a.motivation, a.date].join(' ').toLowerCase().indexOf(q) !== -1;
     });
   }
 
@@ -317,27 +352,22 @@
     } else if (state.tab === 'applications') {
       var apps = filteredApplications();
       if (!apps.length) {
-        els.tableWrap.innerHTML = '<div class="admin-empty">Заявлений пока нет' + (state.search || state.filter !== 'all' ? ' по выбранному фильтру' : '') + '.</div>';
+        els.tableWrap.innerHTML = '<div class="admin-empty">Рапортов пока нет' + (state.search || state.filter !== 'all' ? ' по выбранному фильтру' : '') + '.</div>';
         return;
       }
       els.tableWrap.innerHTML = '<table class="admin-table"><thead><tr>' +
-        '<th>Дата</th><th>Номер</th><th>Кандидат</th><th>Возраст / уровень</th><th>IC: документы</th><th>OOC: причина и ответы</th><th>Статус</th>' +
+        '<th>Дата</th><th>Номер</th><th>Кандидат</th><th>Возраст</th><th>Подразделение</th><th>Опыт / онлайн</th><th>Мотивация</th><th>Статус</th>' +
         '</tr></thead><tbody>' + apps.map(function (a) {
           var st = appStatus(a);
           var s = a.status || 'new';
-          var icName = a.icName || a.nickname || '—';
-          var vk = a.icVk || a.contact || '—';
-          var age = a.icAge || a.age || '—';
           return '<tr>' +
             '<td class="muted">' + escapeHtml(formatDate(a.date)) + '</td>' +
             '<td class="mono">' + escapeHtml(a.id) + '</td>' +
-            '<td><strong>' + escapeHtml(icName) + '</strong><div class="muted">Nick: ' + escapeHtml(a.nickname || '—') + '</div><div class="muted">VK: ' + escapeHtml(vk) + '</div></td>' +
-            '<td>' + escapeHtml(age) + '<div class="muted">ур. ' + escapeHtml(a.level || '—') + '</div></td>' +
-            '<td class="muted">Паспорт: ' + escapeHtml(a.icPassport || '—') + '<br>Лицензии: ' + escapeHtml(a.icLicenses || '—') + '<br>Воен. билет: ' + escapeHtml(a.icMilitary || '—') + '</td>' +
-            '<td class="motivation"><b>7.</b> ' + escapeHtml(a.motivation || '') +
-              (a.experience ? '<br><span class="muted"><b>6.</b> ' + escapeHtml(a.experience) + '</span>' : '') +
-              '<br><span class="muted"><b>8.</b> ' + escapeHtml(a.charter || '—') + ' · <b>9.</b> ' + escapeHtml(a.course || '—') +
-              '<br><b>10.</b> ' + escapeHtml(a.violations || '—') + ' · <b>11.</b> ' + escapeHtml(a.workbook || '—') + '</span></td>' +
+            '<td><strong>' + escapeHtml(a.nickname || '—') + '</strong><div class="muted">VK: ' + escapeHtml(a.contact || a.icVk || '—') + '</div></td>' +
+            '<td>' + escapeHtml(a.age || a.icAge || '—') + '</td>' +
+            '<td>' + escapeHtml(a.divisionName || a.division || '—') + '</td>' +
+            '<td class="muted">' + escapeHtml(a.experience || '—') + '<br>' + escapeHtml(a.hours || '') + '</td>' +
+            '<td class="motivation">' + escapeHtml(a.motivation || '') + '</td>' +
             '<td><span class="admin-badge ' + st.cls + '">' + st.text + '</span>' +
               '<div class="admin-actions" style="margin-top:8px">' +
                 '<button class="admin-btn admin-btn--pass' + (s === 'accepted' ? ' is-current' : '') + '" type="button" data-app-id="' + escapeHtml(a.id) + '" data-app-status="accepted">Принять</button>' +
@@ -421,7 +451,10 @@
     btn.disabled = true;
     var body = { username: uname, role: sel.value, tags: tags };
     if (newPass) body.password = newPass;
-    api('/api/admin/user-update', { method: 'POST', body: body }).then(function (res) {
+    var saveReq = state.static
+      ? window.FSBAuth.adminUpdateUser(body).then(function (u) { return { user: u }; })
+      : api('/api/admin/user-update', { method: 'POST', body: body });
+    saveReq.then(function (res) {
       btn.disabled = false;
       state.users = state.users.map(function (u) { return u.username.toLowerCase() === uname.toLowerCase() ? res.user : u; });
       var passView = row.querySelector('[data-pass-view]');
@@ -430,6 +463,9 @@
       if (resEl) { resEl.textContent = 'Сохранено: ' + res.user.roleName + (res.user.tags.length ? ' · ' + res.user.tags.join(', ') : '') + (newPass ? ' · пароль обновлён' : ''); resEl.className = 'admin-user-result is-ok'; }
       setNote('Данные пользователя ' + res.user.username + ' сохранены.');
       renderStats();
+      if (state.static && state.user && state.user.username.toLowerCase() === uname.toLowerCase()) {
+        window.FSBAuth.refresh();
+      }
     }).catch(function (err) {
       btn.disabled = false;
       if (resEl) { resEl.textContent = err.message; resEl.className = 'admin-user-result is-error'; }
@@ -471,15 +507,23 @@
     if (resBtn) {
       var rid = resBtn.getAttribute('data-result-id');
       var decision = resBtn.getAttribute('data-decision');
-      resBtn.disabled = true;
-      api('/api/admin/result-decision', { method: 'POST', body: { id: rid, decision: decision } }).then(function () {
+      var applyDecision = function () {
         state.data.results.forEach(function (r) {
           if (r.id === rid) { r.decision = decision; r.decisionDate = decision ? new Date().toISOString() : ''; }
         });
         recomputeStats();
         renderAll();
         setNote('Решение по ' + rid + ' сохранено: ' + (decision === 'admitted' ? 'допущен к практике' : decision === 'rejected' ? 'отказ' : 'сброшено') + '.');
-      }).catch(function (err) {
+      };
+      if (state.static) {
+        var decMap = lsRead('fbs_admin_result_decisions', {});
+        if (decision) decMap[rid] = decision; else delete decMap[rid];
+        lsWrite('fbs_admin_result_decisions', decMap);
+        applyDecision();
+        return;
+      }
+      resBtn.disabled = true;
+      api('/api/admin/result-decision', { method: 'POST', body: { id: rid, decision: decision } }).then(applyDecision).catch(function (err) {
         resBtn.disabled = false;
         setNote('Ошибка: ' + err.message, true);
       });
@@ -489,15 +533,23 @@
     if (appBtn) {
       var aid = appBtn.getAttribute('data-app-id');
       var status = appBtn.getAttribute('data-app-status');
-      appBtn.disabled = true;
-      api('/api/admin/application-status', { method: 'POST', body: { id: aid, status: status } }).then(function () {
-        state.data.applications.forEach(function (a) {
-          if (a.id === aid) { a.status = status; a.statusDate = new Date().toISOString(); }
+      var applyStatus = function () {
+        state.data.applications.forEach(function (x) {
+          if (x.id === aid) { x.status = status; x.statusDate = new Date().toISOString(); }
         });
         recomputeStats();
         renderAll();
-        setNote('Статус заявления ' + aid + ' обновлён: ' + (status === 'accepted' ? 'принято' : status === 'rejected' ? 'отклонено' : 'новое') + '.');
-      }).catch(function (err) {
+        setNote('Статус рапорта ' + aid + ' обновлён: ' + (status === 'accepted' ? 'принят' : status === 'rejected' ? 'отклонён' : 'новый') + '.');
+      };
+      if (state.static) {
+        var stMap = lsRead('fbs_admin_app_status', {});
+        if (status && status !== 'new') stMap[aid] = status; else delete stMap[aid];
+        lsWrite('fbs_admin_app_status', stMap);
+        applyStatus();
+        return;
+      }
+      appBtn.disabled = true;
+      api('/api/admin/application-status', { method: 'POST', body: { id: aid, status: status } }).then(applyStatus).catch(function (err) {
         appBtn.disabled = false;
         setNote('Ошибка: ' + err.message, true);
       });
@@ -522,10 +574,10 @@
       });
     } else if (state.tab === 'applications') {
       filename = 'applications.csv';
-      rows.push(['Номер', 'Дата', 'Имя Фамилия', 'Nick_Name', 'Возраст', 'Уровень', 'VK', 'Паспорт', 'Лицензии', 'Военный билет', 'Опыт в госструктурах', 'Причина поступления', 'Устав и приказы', 'Полный курс', 'Нарушения правил', 'Трудовая книжка', 'Статус']);
+      rows.push(['Номер', 'Дата', 'Игровой ник', 'ВКонтакте (VK)', 'Возраст', 'Подразделение', 'Опыт', 'Онлайн', 'Мотивация', 'Статус']);
       filteredApplications().forEach(function (a) {
         var st = a.status === 'accepted' ? 'Принят' : a.status === 'rejected' ? 'Отклонён' : 'Новый';
-        rows.push([a.id, formatDate(a.date), a.icName || '', a.nickname || '', a.icAge || a.age || '', a.level || '', a.icVk || a.contact || '', a.icPassport || '', a.icLicenses || '', a.icMilitary || '', a.experience || '', a.motivation || '', a.charter || '', a.course || '', a.violations || '', a.workbook || '', st]);
+        rows.push([a.id, formatDate(a.date), a.nickname || '', a.contact || a.icVk || '', a.age || a.icAge || '', a.divisionName || a.division || '', a.experience || '', a.hours || '', a.motivation || '', st]);
       });
     } else {
       filename = 'users-roles.csv';

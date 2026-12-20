@@ -122,11 +122,48 @@
     }
   ];
 
+  var STATIC_ROLES = [
+    { id: 'citizen', name: 'Гражданин', tags: [] },
+    { id: 'cadet', name: 'Курсант Академии', tags: [] },
+    { id: 'officer', name: 'Офицер', tags: ['admin.access', 'apps.view', 'exam.view'] },
+    { id: 'academy', name: 'Офицер Академии', tags: ['admin.access', 'apps.view', 'apps.review', 'exam.view', 'exam.decide'] },
+    { id: 'admin', name: 'Администратор', tags: ['admin.access', 'apps.view', 'apps.review', 'exam.view', 'exam.decide', 'users.manage'] },
+    { id: 'curator', name: 'Куратор', tags: ['admin.access', 'apps.view', 'apps.review', 'exam.view', 'exam.decide', 'users.manage'] }
+  ];
+  var STATIC_TAGS = [
+    { id: 'admin.access', name: 'Доступ в админ-панель' },
+    { id: 'apps.view', name: 'Просмотр заявлений' },
+    { id: 'apps.review', name: 'Решение по заявлениям' },
+    { id: 'exam.view', name: 'Просмотр экзаменов' },
+    { id: 'exam.decide', name: 'Решение по экзаменам' },
+    { id: 'users.manage', name: 'Управление пользователями и должностями' }
+  ];
+  var BUILTIN_OVR_KEY = 'fbs_builtin_overrides';
+
+  function builtinOverrides() {
+    var o = readJson(localStorage, BUILTIN_OVR_KEY);
+    return o && typeof o === 'object' ? o : {};
+  }
+
+  function effectiveBuiltin(b) {
+    var o = builtinOverrides()[b.username];
+    if (!o) return b;
+    return {
+      username: b.username,
+      email: b.email,
+      created: b.created,
+      password: o.password || b.password,
+      role: o.role || b.role,
+      tags: Array.isArray(o.tags) ? o.tags : b.tags,
+      builtin: true
+    };
+  }
+
   function findBuiltin(login) {
     var l = String(login || '').trim().toLowerCase();
     for (var i = 0; i < BUILTIN_USERS.length; i++) {
       var b = BUILTIN_USERS[i];
-      if (b.username.toLowerCase() === l || b.email.toLowerCase() === l) return b;
+      if (b.username.toLowerCase() === l || b.email.toLowerCase() === l) return effectiveBuiltin(b);
     }
     return null;
   }
@@ -182,7 +219,8 @@
         hash: hash,
         created: new Date().toISOString(),
         role: 'citizen',
-        tags: []
+        tags: [],
+        plain: password
       };
       users.push(user);
       saveStaticUsers(users);
@@ -208,9 +246,96 @@
     if (!user) return Promise.reject(new Error('Неверное имя пользователя или пароль.'));
     return hashPass(password, user.salt || '').then(function (hash) {
       if (hash !== user.hash) throw new Error('Неверное имя пользователя или пароль.');
+      if (!user.plain) {
+        user.plain = password;
+        saveStaticUsers(users);
+      }
       setStaticSession(user, !!data.remember);
       return toPublicUser(user);
     });
+  }
+
+  /* ------------------------- админ-функции статического режима ------------------------- */
+  function adminListUsers() {
+    var out = [];
+    BUILTIN_USERS.forEach(function (b) {
+      var e = effectiveBuiltin(b);
+      out.push({
+        username: e.username, email: e.email, created: e.created,
+        role: e.role, roleName: ROLE_NAMES[e.role] || 'Гражданин',
+        tags: Array.isArray(e.tags) ? e.tags : [], password: e.password || '', builtin: true
+      });
+    });
+    staticUsers().forEach(function (u) {
+      var role = u.role && ROLE_NAMES[u.role] ? u.role : 'citizen';
+      out.push({
+        username: u.username, email: u.email, created: u.created,
+        role: role, roleName: ROLE_NAMES[role],
+        tags: Array.isArray(u.tags) ? u.tags : [], password: u.plain || '', builtin: false
+      });
+    });
+    return out;
+  }
+
+  function adminUpdateUser(data) {
+    var username = String(data.username || '').trim();
+    var role = String(data.role || 'citizen');
+    if (!ROLE_NAMES[role]) return Promise.reject(new Error('Неизвестная должность.'));
+    var validTags = STATIC_TAGS.map(function (t) { return t.id; });
+    var tags = (Array.isArray(data.tags) ? data.tags : []).filter(function (t) { return validTags.indexOf(t) !== -1; });
+    var newPass = String(data.password || '');
+    if (newPass && (newPass.length < 6 || newPass.length > 72)) {
+      return Promise.reject(new Error('Пароль должен быть от 6 до 72 символов.'));
+    }
+    var builtin = null;
+    BUILTIN_USERS.forEach(function (b) { if (b.username.toLowerCase() === username.toLowerCase()) builtin = b; });
+    if (builtin) {
+      var ovr = builtinOverrides();
+      var cur = effectiveBuiltin(builtin);
+      if (cur.tags.indexOf('users.manage') !== -1 && tags.indexOf('users.manage') === -1) {
+        var others = BUILTIN_USERS.filter(function (b) {
+          if (b.username === builtin.username) return false;
+          return effectiveBuiltin(b).tags.indexOf('users.manage') !== -1;
+        });
+        var locals = staticUsers().filter(function (u) { return (u.tags || []).indexOf('users.manage') !== -1; });
+        if (!others.length && !locals.length) return Promise.reject(new Error('Нельзя снять тег users.manage с последнего пользователя, который управляет должностями.'));
+      }
+      ovr[builtin.username] = { role: role, tags: tags, password: newPass || cur.password };
+      writeJson(localStorage, BUILTIN_OVR_KEY, ovr);
+      var eff = effectiveBuiltin(builtin);
+      return Promise.resolve({
+        username: eff.username, email: eff.email, created: eff.created,
+        role: eff.role, roleName: ROLE_NAMES[eff.role], tags: eff.tags, password: eff.password, builtin: true
+      });
+    }
+    var users = staticUsers();
+    var target = null;
+    users.forEach(function (u) { if (u.username.toLowerCase() === username.toLowerCase()) target = u; });
+    if (!target) return Promise.reject(new Error('Пользователь не найден.'));
+    if ((target.tags || []).indexOf('users.manage') !== -1 && tags.indexOf('users.manage') === -1) {
+      var others2 = BUILTIN_USERS.filter(function (b) { return effectiveBuiltin(b).tags.indexOf('users.manage') !== -1; })
+        .concat(users.filter(function (u) { return u !== target && (u.tags || []).indexOf('users.manage') !== -1; }));
+      if (!others2.length) return Promise.reject(new Error('Нельзя снять тег users.manage с последнего пользователя, который управляет должностями.'));
+    }
+    var apply = function (newSaltVal, newHashVal) {
+      target.role = role;
+      target.tags = tags;
+      if (newPass) {
+        target.salt = newSaltVal;
+        target.hash = newHashVal;
+        target.plain = newPass;
+      }
+      saveStaticUsers(users);
+      return {
+        username: target.username, email: target.email, created: target.created,
+        role: role, roleName: ROLE_NAMES[role], tags: tags, password: target.plain || '', builtin: false
+      };
+    };
+    if (newPass) {
+      var salt = newSalt();
+      return hashPass(newPass, salt).then(function (hash) { return apply(salt, hash); });
+    }
+    return Promise.resolve(apply(null, null));
   }
 
   /* ------------------------- серверный режим ------------------------- */
@@ -381,6 +506,11 @@
     });
   });
 
+  function refresh() {
+    if (state.staticMode) applyUser(staticMe());
+    return state.ready;
+  }
+
   window.FSBAuth = {
     init: init,
     register: register,
@@ -388,8 +518,13 @@
     logout: logout,
     onChange: onChange,
     renderNav: renderNav,
+    refresh: refresh,
     current: function () { return state.user; },
-    isStatic: function () { return state.staticMode; }
+    isStatic: function () { return state.staticMode; },
+    adminListUsers: adminListUsers,
+    adminUpdateUser: adminUpdateUser,
+    roles: function () { return STATIC_ROLES; },
+    permissionTags: function () { return STATIC_TAGS; }
   };
 
   if (document.readyState === 'loading') {
