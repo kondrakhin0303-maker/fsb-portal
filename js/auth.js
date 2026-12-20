@@ -98,6 +98,27 @@
     removeKey(sessionStorage, SESSION_KEY);
   }
 
+  var ROLE_NAMES = {
+    citizen: 'Гражданин',
+    cadet: 'Курсант Академии',
+    officer: 'Офицер',
+    academy: 'Офицер Академии',
+    admin: 'Администратор',
+    curator: 'Куратор'
+  };
+
+  function toPublicUser(u) {
+    var role = u.role && ROLE_NAMES[u.role] ? u.role : 'citizen';
+    return {
+      username: u.username,
+      email: u.email,
+      created: u.created,
+      role: role,
+      roleName: ROLE_NAMES[role],
+      tags: Array.isArray(u.tags) ? u.tags : []
+    };
+  }
+
   function staticMe() {
     var s = staticSession();
     if (!s || !s.username) return null;
@@ -105,7 +126,7 @@
     staticUsers().forEach(function (x) {
       if (x.username.toLowerCase() === String(s.username).toLowerCase()) u = x;
     });
-    return u ? { username: u.username, email: u.email, created: u.created } : null;
+    return u ? toPublicUser(u) : null;
   }
 
   function staticRegister(data) {
@@ -133,12 +154,14 @@
         email: email,
         salt: salt,
         hash: hash,
-        created: new Date().toISOString()
+        created: new Date().toISOString(),
+        role: 'citizen',
+        tags: []
       };
       users.push(user);
       saveStaticUsers(users);
       setStaticSession(user, true);
-      return { username: user.username, email: user.email, created: user.created };
+      return toPublicUser(user);
     });
   }
 
@@ -154,7 +177,7 @@
     return hashPass(password, user.salt || '').then(function (hash) {
       if (hash !== user.hash) throw new Error('Неверное имя пользователя или пароль.');
       setStaticSession(user, !!data.remember);
-      return { username: user.username, email: user.email, created: user.created };
+      return toPublicUser(user);
     });
   }
 
@@ -263,12 +286,25 @@
     var nodes = document.querySelectorAll('#authNav, [data-auth-nav]');
     Array.prototype.forEach.call(nodes, function (el) {
       if (state.user) {
+        var tags = state.user.tags || [];
+        var roleName = state.user.roleName || 'Гражданин';
         el.innerHTML =
-          '<span class="auth-nav__user" title="Вы вошли как ' + escapeHtml(state.user.username) + '">' +
-            '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
-            escapeHtml(state.user.username) +
-          '</span>' +
-          '<button class="auth-nav__logout" type="button" data-auth-logout>Выход</button>';
+          '<div class="auth-menu">' +
+            '<button class="auth-menu__btn" type="button" data-auth-menu aria-haspopup="true" aria-expanded="false">' +
+              '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
+              '<span class="auth-menu__name">' + escapeHtml(state.user.username) + '</span>' +
+              '<span class="auth-menu__caret" aria-hidden="true">▾</span>' +
+            '</button>' +
+            '<div class="auth-menu__drop" role="menu">' +
+              '<div class="auth-menu__head">' +
+                '<span class="auth-menu__label">Должность</span>' +
+                '<span class="auth-menu__role">' + escapeHtml(roleName) + '</span>' +
+                (tags.length ? '<div class="auth-menu__tags">' + tags.map(function (t) { return '<span class="auth-menu__tag">' + escapeHtml(t) + '</span>'; }).join('') + '</div>' : '') +
+              '</div>' +
+              (tags.indexOf('admin.access') !== -1 ? '<a class="auth-menu__item auth-menu__item--admin" href="admin.html" role="menuitem">Админ-панель</a>' : '') +
+              '<button class="auth-menu__item auth-menu__item--logout" type="button" data-auth-logout role="menuitem">Выход</button>' +
+            '</div>' +
+          '</div>';
       } else {
         el.innerHTML =
           '<a class="auth-nav__login" href="login.html">Вход</a>' +
@@ -278,6 +314,29 @@
   }
 
   document.addEventListener('click', function (e) {
+    var menuBtn = e.target.closest('[data-auth-menu]');
+    if (menuBtn) {
+      var menu = menuBtn.closest('.auth-menu');
+      var willOpen = !menu.classList.contains('is-open');
+      Array.prototype.forEach.call(document.querySelectorAll('.auth-menu.is-open'), function (m) {
+        m.classList.remove('is-open');
+        var b = m.querySelector('[data-auth-menu]');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        menu.classList.add('is-open');
+        menuBtn.setAttribute('aria-expanded', 'true');
+      }
+      e.preventDefault();
+      return;
+    }
+    if (!e.target.closest('.auth-menu')) {
+      Array.prototype.forEach.call(document.querySelectorAll('.auth-menu.is-open'), function (m) {
+        m.classList.remove('is-open');
+        var b = m.querySelector('[data-auth-menu]');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    }
     var btn = e.target.closest('[data-auth-logout]');
     if (!btn) return;
     e.preventDefault();

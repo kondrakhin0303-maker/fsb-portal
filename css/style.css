@@ -1791,7 +1791,7 @@ ul, ol { padding: 0; list-style: none; }
   .news-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .burger { display: flex; }
   .nav {
     position: absolute;
@@ -3494,7 +3494,111 @@ ul, ol { padding: 0; list-style: none; }
 }
 .auth-nav__user .icon { width: 15px; height: 15px; flex-shrink: 0; }
 .auth-nav__logout { border-color: var(--line); color: var(--muted); }
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .auth-nav { margin: 8px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
   .auth-nav a, .auth-nav__logout { flex: 1 1 auto; justify-content: center; }
+}
+
+.auth-header__side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.auth-nav__role {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(106, 167, 255, .35);
+  background: rgba(106, 167, 255, .1);
+  color: #b9d4ff;
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.auth-nav__admin {
+  border-color: rgba(214, 179, 106, .55) !important;
+  background: rgba(214, 179, 106, .12) !important;
+  color: var(--gold-2) !important;
+  font-weight: 600 !important;
+}
+.auth-nav__admin:hover { background: rgba(214, 179, 106, .22) !important; }
+@media (max-width: 1240px) {
+  .auth-nav__role { flex: 1 1 auto; justify-content: center; }
+}
+
+/* Профиль пользователя в шапке: компактное меню */
+.auth-menu { position: relative; }
+.auth-menu__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(214, 179, 106, .38);
+  background: rgba(214, 179, 106, .09);
+  color: var(--gold-2);
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.auth-menu__btn:hover { background: rgba(214, 179, 106, .16); border-color: var(--gold); }
+.auth-menu__btn .icon { width: 15px; height: 15px; flex-shrink: 0; }
+.auth-menu__name { max-width: 128px; overflow: hidden; text-overflow: ellipsis; }
+.auth-menu__caret { font-size: .68rem; opacity: .85; }
+.auth-menu__drop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 220;
+  width: 264px;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: #0b1424;
+  box-shadow: 0 24px 54px -18px rgba(0, 0, 0, .9);
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.auth-menu.is-open .auth-menu__drop { display: flex; }
+.auth-menu__head { display: flex; flex-direction: column; gap: 4px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+.auth-menu__label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.auth-menu__role { color: #b9d4ff; font-weight: 600; font-size: .88rem; }
+.auth-menu__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.auth-menu__tag {
+  padding: 2px 6px;
+  border: 1px solid rgba(106, 167, 255, .3);
+  border-radius: 5px;
+  background: rgba(106, 167, 255, .08);
+  color: #b9d4ff;
+  font-family: var(--font-mono);
+  font-size: .58rem;
+  letter-spacing: .03em;
+}
+.auth-menu__item {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #d5dfee;
+  font-family: var(--font-body);
+  font-size: .85rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.auth-menu__item:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.auth-menu__item--admin { color: var(--gold-2); background: rgba(214, 179, 106, .1); font-weight: 600; }
+.auth-menu__item--admin:hover { background: rgba(214, 179, 106, .2); color: #fff; }
+.auth-menu__item--logout { color: var(--muted); }
+@media (max-width: 1240px) {
+  .auth-menu { width: 100%; }
+  .auth-menu__btn { width: 100%; justify-content: center; }
+  .auth-menu__drop { position: static; width: 100%; margin-top: 6px; box-shadow: none; background: rgba(255, 255, 255, .03); }
 }

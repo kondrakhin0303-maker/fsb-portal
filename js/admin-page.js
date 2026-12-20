@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Панель офицера: результаты экзамена и рапорта кандидатов (без пароля)
+   Панель офицера: результаты экзамена, заявления и должности пользователей.
+   Доступ — по учётной записи и тегам разрешений (admin.access, users.manage и др.)
    ========================================================================== */
 (function () {
   'use strict';
@@ -11,18 +12,26 @@
     tab: 'results',
     search: '',
     filter: 'all',
-    data: { results: [], applications: [], stats: {} }
+    allowed: false,
+    user: null,
+    data: { results: [], applications: [], stats: {} },
+    users: [],
+    roles: [],
+    permissionTags: []
   };
 
   var els = {
     dash: $('#adminDash'),
+    gate: $('#adminGate'),
+    who: $('#adminWho'),
     stats: $('#adminStats'),
     search: $('#adminSearch'),
     filter: $('#adminFilter'),
     tableWrap: $('#adminTableWrap'),
     note: $('#adminNote'),
     refresh: $('#adminRefresh'),
-    exportBtn: $('#adminExport')
+    exportBtn: $('#adminExport'),
+    usersTab: $('#adminUsersTab')
   };
 
   function escapeHtml(str) {
@@ -54,6 +63,7 @@
       method: opts.method || 'GET',
       headers: { 'Content-Type': 'application/json' },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
+      credentials: 'same-origin',
       cache: 'no-store'
     }).then(function (r) {
       return r.text().then(function (t) {
@@ -73,14 +83,88 @@
     els.note.style.color = isError ? '#ff9d9d' : '';
   }
 
-  /* ------------------------- загрузка ------------------------- */
-  function loadOverview(silent) {
-    if (location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname)) {
-      els.stats.innerHTML = '';
-      els.tableWrap.innerHTML = '<div class="admin-empty">Панель офицера работает только в локальной версии сайта: запустите <code>start.bat</code> и откройте <code>http://127.0.0.1:8090/admin.html</code>.</div>';
-      setNote('Публичная версия GitHub Pages не имеет доступа к серверным данным.');
+  /* ------------------------- доступ по тегам разрешений ------------------------- */
+  function hasTag(tag) {
+    return !!(state.user && (state.user.tags || []).indexOf(tag) !== -1);
+  }
+
+  function showGate(icon, title, text, actionsHtml) {
+    if (!els.gate) return;
+    els.dash.hidden = true;
+    els.gate.hidden = false;
+    els.gate.innerHTML =
+      '<div class="admin-gate__card">' +
+        '<div class="admin-gate__icon">' + (icon || 'ФСБ') + '</div>' +
+        '<h2>' + escapeHtml(title) + '</h2>' +
+        '<p>' + text + '</p>' +
+        '<div class="admin-gate__actions">' + (actionsHtml || '') + '</div>' +
+      '</div>';
+  }
+
+  function renderWho(user) {
+    if (!els.who) return;
+    var tags = user.tags || [];
+    els.who.hidden = false;
+    els.who.innerHTML =
+      '<span class="admin-who__item"><span class="admin-who__label">Пользователь</span><b>' + escapeHtml(user.username) + '</b></span>' +
+      '<span class="admin-who__item"><span class="admin-who__label">Должность</span><b class="admin-who__role">' + escapeHtml(user.roleName || 'Гражданин') + '</b></span>' +
+      '<span class="admin-who__item admin-who__tags"><span class="admin-who__label">Теги разрешений</span>' +
+        (tags.length
+          ? tags.map(function (t) { return '<span class="admin-perm-tag">' + escapeHtml(t) + '</span>'; }).join('')
+          : '<span class="muted">нет</span>') +
+      '</span>';
+  }
+
+  function applyAccess() {
+    var auth = window.FSBAuth;
+    if (!auth) {
+      showGate('', 'Авторизация недоступна', 'Не удалось загрузить модуль входа.', '<a class="btn btn--ghost btn--sm" href="index.html">На главную</a>');
       return;
     }
+    auth.init().then(function (user) {
+      state.user = user;
+      if (auth.isStatic()) {
+        state.allowed = false;
+        showGate('', 'Панель доступна в локальной версии',
+          'На GitHub Pages нет серверных данных. Запустите <code>start.bat</code> и откройте <code>http://127.0.0.1:8090/admin.html</code>.',
+          '<a class="btn btn--ghost btn--sm" href="index.html">На главную</a>');
+        return;
+      }
+      if (!user) {
+        state.allowed = false;
+        showGate('', 'Требуется вход',
+          'Панель офицера открывается только для авторизованных пользователей с тегом разрешения <code>admin.access</code>. Войдите в свою учётную запись.',
+          '<a class="btn btn--gold btn--sm" href="login.html">Войти</a><a class="btn btn--ghost btn--sm" href="register.html">Регистрация</a><a class="btn btn--ghost btn--sm" href="index.html">На главную</a>');
+        return;
+      }
+      if (!hasTag('admin.access')) {
+        state.allowed = false;
+        var tags = user.tags || [];
+        showGate('', 'Нет доступа к панели',
+          'Ваша должность — <b>' + escapeHtml(user.roleName || 'Гражданин') + '</b>. Для входа в панель нужен тег разрешения <code>admin.access</code>' +
+          (tags.length ? '. Ваши теги: ' + tags.map(function (t) { return '<code>' + escapeHtml(t) + '</code>'; }).join(', ') : '. Теги разрешений не выданы') + '. Обратитесь к куратору или администратору.',
+          '<a class="btn btn--ghost btn--sm" href="index.html">На главную</a><button class="btn btn--ghost btn--sm" type="button" data-auth-logout>Выйти</button>');
+        return;
+      }
+
+      state.allowed = true;
+      if (els.gate) els.gate.hidden = true;
+      els.dash.hidden = false;
+      renderWho(user);
+
+      var canManage = hasTag('users.manage');
+      if (els.usersTab) els.usersTab.hidden = !canManage;
+      if (state.tab === 'users' && !canManage) state.tab = 'results';
+
+      loadOverview(true);
+      if (canManage) loadUsers(true);
+      renderAll();
+    });
+  }
+
+  /* ------------------------- загрузка ------------------------- */
+  function loadOverview(silent) {
+    if (!state.allowed) return;
     api('/api/admin/overview').then(function (res) {
       state.data = {
         results: Array.isArray(res.results) ? res.results : [],
@@ -90,7 +174,20 @@
       renderAll();
       if (!silent) setNote('Данные загружены с сервера.');
     }).catch(function (err) {
-      if (!silent) setNote('Ошибка загрузки: ' + err.message + '. Запустите start.bat (python server.py) и обновите страницу.', true);
+      if (!silent) setNote('Ошибка загрузки: ' + err.message + '.', true);
+    });
+  }
+
+  function loadUsers(silent) {
+    if (!state.allowed || !hasTag('users.manage')) return;
+    api('/api/admin/users').then(function (res) {
+      state.users = Array.isArray(res.users) ? res.users : [];
+      state.roles = Array.isArray(res.roles) ? res.roles : [];
+      state.permissionTags = Array.isArray(res.permissionTags) ? res.permissionTags : [];
+      renderAll();
+      if (!silent) setNote('Список пользователей обновлён.');
+    }).catch(function (err) {
+      if (!silent) setNote('Ошибка загрузки пользователей: ' + err.message, true);
     });
   }
 
@@ -103,11 +200,15 @@
       { label: 'Незачётов', value: s.failed || 0, cls: 'admin-stat--fail' },
       { label: 'Аннулировано', value: s.cancelled || 0, cls: 'admin-stat--cancel' },
       { label: 'Допущено к практике', value: s.admitted || 0, cls: 'admin-stat--admit' },
-      { label: 'Рапортов (новых)', value: (s.applications || 0) + ' (' + (s.newApplications || 0) + ')', cls: '' }
+      { label: 'Заявлений (новых)', value: (s.applications || 0) + ' (' + (s.newApplications || 0) + ')', cls: '' }
     ];
+    if (state.users.length && hasTag('users.manage')) {
+      items.push({ label: 'Пользователей', value: state.users.length, cls: '' });
+    }
     els.stats.innerHTML = items.map(function (it) {
       return '<div class="admin-stat ' + it.cls + '"><span>' + escapeHtml(it.label) + '</span><strong>' + escapeHtml(it.value) + '</strong></div>';
     }).join('');
+    els.stats.setAttribute('data-count', String(items.length));
   }
 
   /* ------------------------- фильтры ------------------------- */
@@ -121,13 +222,16 @@
         ['cancelled', 'Аннулирован'],
         ['admitted', 'Допущен к практике']
       ];
-    } else {
+    } else if (state.tab === 'applications') {
       options = [
-        ['all', 'Все рапорта'],
+        ['all', 'Все заявления'],
         ['new', 'Новые'],
         ['accepted', 'Принятые'],
         ['rejected', 'Отклонённые']
       ];
+    } else {
+      options = [['all', 'Все должности']];
+      state.roles.forEach(function (r) { options.push([r.id, r.name]); });
     }
     if (!options.some(function (o) { return o[0] === state.filter; })) state.filter = 'all';
     els.filter.innerHTML = options.map(function (o) {
@@ -170,8 +274,18 @@
     });
   }
 
+  function filteredUsers() {
+    var q = state.search.trim().toLowerCase();
+    return state.users.filter(function (u) {
+      if (state.filter !== 'all' && (u.role || 'citizen') !== state.filter) return false;
+      if (!q) return true;
+      return [u.username, u.email, u.roleName, (u.tags || []).join(' ')].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
   /* ------------------------- таблицы ------------------------- */
   function renderTable() {
+    if (!state.allowed) return;
     if (state.tab === 'results') {
       var rows = filteredResults();
       if (!rows.length) {
@@ -200,10 +314,10 @@
             '</div></td>' +
           '</tr>';
         }).join('') + '</tbody></table>';
-    } else {
+    } else if (state.tab === 'applications') {
       var apps = filteredApplications();
       if (!apps.length) {
-        els.tableWrap.innerHTML = '<div class="admin-empty">Рапортов пока нет' + (state.search || state.filter !== 'all' ? ' по выбранному фильтру' : '') + '.</div>';
+        els.tableWrap.innerHTML = '<div class="admin-empty">Заявлений пока нет' + (state.search || state.filter !== 'all' ? ' по выбранному фильтру' : '') + '.</div>';
         return;
       }
       els.tableWrap.innerHTML = '<table class="admin-table"><thead><tr>' +
@@ -233,10 +347,89 @@
             '</td>' +
           '</tr>';
         }).join('') + '</tbody></table>';
+    } else {
+      renderUsersTable();
     }
   }
 
+  /* ------------------------- пользователи и должности ------------------------- */
+  function roleDefaultTags(roleId) {
+    for (var i = 0; i < state.roles.length; i++) {
+      if (state.roles[i].id === roleId) return state.roles[i].tags || [];
+    }
+    return [];
+  }
+
+  function renderUsersTable() {
+    var list = filteredUsers();
+    if (!list.length) {
+      els.tableWrap.innerHTML = '<div class="admin-empty">Пользователи не найдены' + (state.search || state.filter !== 'all' ? ' по выбранному фильтру' : '') + '.</div>';
+      return;
+    }
+    var roles = state.roles;
+    var tags = state.permissionTags;
+    els.tableWrap.innerHTML = '<table class="admin-table admin-users-table"><thead><tr>' +
+      '<th>Пользователь</th><th>Регистрация</th><th>Должность</th><th>Теги разрешений</th><th>Сохранить</th>' +
+      '</tr></thead><tbody>' + list.map(function (u) {
+        var uname = u.username;
+        var roleId = u.role || 'citizen';
+        var utags = u.tags || [];
+        return '<tr data-user-row="' + escapeHtml(uname) + '">' +
+          '<td><strong>' + escapeHtml(uname) + '</strong><div class="muted">' + escapeHtml(u.email || '—') + '</div></td>' +
+          '<td class="muted">' + escapeHtml(formatDate(u.created)) + '</td>' +
+          '<td><select class="admin-select" data-role-select="' + escapeHtml(uname) + '">' +
+            roles.map(function (r) {
+              return '<option value="' + escapeHtml(r.id) + '"' + (r.id === roleId ? ' selected' : '') + '>' + escapeHtml(r.name) + '</option>';
+            }).join('') +
+          '</select></td>' +
+          '<td><div class="admin-tags">' +
+            tags.map(function (t) {
+              return '<label class="admin-tag-check" title="' + escapeHtml(t.name) + '">' +
+                '<input type="checkbox" data-tag-for="' + escapeHtml(uname) + '" value="' + escapeHtml(t.id) + '"' + (utags.indexOf(t.id) !== -1 ? ' checked' : '') + '>' +
+                '<span><code>' + escapeHtml(t.id) + '</code> ' + escapeHtml(t.name) + '</span>' +
+              '</label>';
+            }).join('') +
+          '</div></td>' +
+          '<td><button class="admin-btn admin-btn--pass" type="button" data-user-save="' + escapeHtml(uname) + '">Сохранить</button>' +
+            '<div class="admin-user-result" data-user-result="' + escapeHtml(uname) + '"></div></td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function onTableChange(e) {
+    var sel = e.target.closest('[data-role-select]');
+    if (sel) {
+      var uname = sel.getAttribute('data-role-select');
+      var defaults = roleDefaultTags(sel.value);
+      $$('[data-tag-for="' + uname.replace(/"/g, '\\"') + '"]', els.tableWrap).forEach(function (cb) {
+        cb.checked = defaults.indexOf(cb.value) !== -1;
+      });
+    }
+  }
+
+  function saveUser(uname, btn) {
+    var row = els.tableWrap.querySelector('[data-user-row="' + uname.replace(/"/g, '\\"') + '"]');
+    if (!row) return;
+    var sel = row.querySelector('[data-role-select]');
+    var tags = $$('input[type="checkbox"]', row).filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
+    var resEl = row.querySelector('[data-user-result]');
+    if (resEl) { resEl.textContent = ''; resEl.className = 'admin-user-result'; }
+    btn.disabled = true;
+    api('/api/admin/user-update', { method: 'POST', body: { username: uname, role: sel.value, tags: tags } }).then(function (res) {
+      btn.disabled = false;
+      state.users = state.users.map(function (u) { return u.username.toLowerCase() === uname.toLowerCase() ? res.user : u; });
+      if (resEl) { resEl.textContent = 'Сохранено: ' + res.user.roleName + (res.user.tags.length ? ' · ' + res.user.tags.join(', ') : ''); resEl.className = 'admin-user-result is-ok'; }
+      setNote('Должность и теги пользователя ' + res.user.username + ' сохранены.');
+      renderStats();
+    }).catch(function (err) {
+      btn.disabled = false;
+      if (resEl) { resEl.textContent = err.message; resEl.className = 'admin-user-result is-error'; }
+      setNote('Ошибка: ' + err.message, true);
+    });
+  }
+
   function renderAll() {
+    if (!state.allowed) return;
     renderStats();
     renderFilterOptions();
     renderTable();
@@ -260,6 +453,11 @@
   }
 
   function onTableClick(e) {
+    var saveBtn = e.target.closest('[data-user-save]');
+    if (saveBtn) {
+      saveUser(saveBtn.getAttribute('data-user-save'), saveBtn);
+      return;
+    }
     var resBtn = e.target.closest('[data-result-id]');
     if (resBtn) {
       var rid = resBtn.getAttribute('data-result-id');
@@ -289,7 +487,7 @@
         });
         recomputeStats();
         renderAll();
-        setNote('Статус рапорта ' + aid + ' обновлён: ' + (status === 'accepted' ? 'принят' : status === 'rejected' ? 'отклонён' : 'новый') + '.');
+        setNote('Статус заявления ' + aid + ' обновлён: ' + (status === 'accepted' ? 'принято' : status === 'rejected' ? 'отклонено' : 'новое') + '.');
       }).catch(function (err) {
         appBtn.disabled = false;
         setNote('Ошибка: ' + err.message, true);
@@ -313,12 +511,18 @@
           r.cancelled ? 'Аннулирован' : r.passed ? 'Зачёт' : 'Незачёт', r.violations || 0, r.elapsedSec || 0,
           r.decision === 'admitted' ? 'Допущен' : r.decision === 'rejected' ? 'Отказ' : '', (r.mistakes || []).length]);
       });
-    } else {
+    } else if (state.tab === 'applications') {
       filename = 'applications.csv';
       rows.push(['Номер', 'Дата', 'Имя Фамилия', 'Nick_Name', 'Возраст', 'Уровень', 'VK', 'Паспорт', 'Лицензии', 'Военный билет', 'Опыт в госструктурах', 'Причина поступления', 'Устав и приказы', 'Полный курс', 'Нарушения правил', 'Трудовая книжка', 'Статус']);
       filteredApplications().forEach(function (a) {
         var st = a.status === 'accepted' ? 'Принят' : a.status === 'rejected' ? 'Отклонён' : 'Новый';
         rows.push([a.id, formatDate(a.date), a.icName || '', a.nickname || '', a.icAge || a.age || '', a.level || '', a.icVk || a.contact || '', a.icPassport || '', a.icLicenses || '', a.icMilitary || '', a.experience || '', a.motivation || '', a.charter || '', a.course || '', a.violations || '', a.workbook || '', st]);
+      });
+    } else {
+      filename = 'users-roles.csv';
+      rows.push(['Имя пользователя', 'E-mail', 'Дата регистрации', 'Должность', 'Теги разрешений']);
+      filteredUsers().forEach(function (u) {
+        rows.push([u.username, u.email, formatDate(u.created), u.roleName || 'Гражданин', (u.tags || []).join(', ')]);
       });
     }
     var csv = '\ufeff' + rows.map(function (row) { return row.map(csvCell).join(';'); }).join('\r\n');
@@ -335,9 +539,13 @@
   }
 
   /* ------------------------- события ------------------------- */
-  els.refresh.addEventListener('click', function () { loadOverview(false); });
+  els.refresh.addEventListener('click', function () {
+    loadOverview(false);
+    if (state.tab === 'users') loadUsers(false);
+  });
   els.exportBtn.addEventListener('click', exportCsv);
   els.tableWrap.addEventListener('click', onTableClick);
+  els.tableWrap.addEventListener('change', onTableChange);
   els.search.addEventListener('input', function () {
     state.search = els.search.value || '';
     renderTable();
@@ -356,8 +564,16 @@
     });
   });
 
-  loadOverview(false);
+  /* авторизация и права: панель открывается после входа */
+  applyAccess();
+  document.addEventListener('fsb:auth', function () {
+    state.tab = 'results';
+    state.filter = 'all';
+    state.search = '';
+    els.search.value = '';
+    applyAccess();
+  });
   setInterval(function () {
-    if (document.visibilityState === 'visible') loadOverview(true);
+    if (document.visibilityState === 'visible' && state.allowed && state.tab !== 'users') loadOverview(true);
   }, 30000);
 })();
