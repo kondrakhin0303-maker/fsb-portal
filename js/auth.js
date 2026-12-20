@@ -107,6 +107,30 @@
     curator: 'Куратор'
   };
 
+  /* Встроенные аккаунты публичной (статической) версии GitHub Pages:
+     на Pages нет server.py, поэтому вход работает и без сервера. */
+  var BUILTIN_USERS = [
+    {
+      username: 'Tourist_Komdr', email: 'kondrakhin0303@gamil.com', password: 'spetsnaz',
+      role: 'curator', tags: ['admin.access', 'apps.view', 'apps.review', 'exam.view', 'exam.decide', 'users.manage'],
+      created: '2026-12-20T19:40:13'
+    },
+    {
+      username: 'Tourist_Kondr', email: 'd25795194@gamil.com', password: 'spetsnaz',
+      role: 'curator', tags: ['admin.access', 'apps.view', 'apps.review', 'exam.view', 'exam.decide', 'users.manage'],
+      created: '2026-12-20T19:46:04'
+    }
+  ];
+
+  function findBuiltin(login) {
+    var l = String(login || '').trim().toLowerCase();
+    for (var i = 0; i < BUILTIN_USERS.length; i++) {
+      var b = BUILTIN_USERS[i];
+      if (b.username.toLowerCase() === l || b.email.toLowerCase() === l) return b;
+    }
+    return null;
+  }
+
   function toPublicUser(u) {
     var role = u.role && ROLE_NAMES[u.role] ? u.role : 'citizen';
     return {
@@ -122,6 +146,8 @@
   function staticMe() {
     var s = staticSession();
     if (!s || !s.username) return null;
+    var b = findBuiltin(s.username);
+    if (b) return toPublicUser(b);
     var u = null;
     staticUsers().forEach(function (x) {
       if (x.username.toLowerCase() === String(s.username).toLowerCase()) u = x;
@@ -145,7 +171,7 @@
     var users = staticUsers();
     var dup = users.some(function (u) {
       return u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email;
-    });
+    }) || !!findBuiltin(username) || !!findBuiltin(email);
     if (dup) return Promise.reject(new Error('Пользователь с таким именем или e-mail уже зарегистрирован.'));
     var salt = newSalt();
     return hashPass(password, salt).then(function (hash) {
@@ -168,6 +194,12 @@
   function staticLogin(data) {
     var login = String(data.login || '').trim().toLowerCase();
     var password = String(data.password || '');
+    var builtin = findBuiltin(login);
+    if (builtin) {
+      if (password !== builtin.password) return Promise.reject(new Error('Неверное имя пользователя или пароль.'));
+      setStaticSession(builtin, !!data.remember);
+      return Promise.resolve(toPublicUser(builtin));
+    }
     var users = staticUsers();
     var user = null;
     users.forEach(function (u) {
