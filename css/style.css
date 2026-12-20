@@ -2183,6 +2183,7 @@ ul, ol { padding: 0; list-style: none; }
   border: 0;
   display: block;
   background: #000;
+  object-fit: contain;
 }
 .video-frame__placeholder {
   position: absolute;
@@ -2255,6 +2256,7 @@ ul, ol { padding: 0; list-style: none; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
+.exam-panel__grid + .exam-panel__grid { margin-top: 20px; }
 .exam-panel__grid h4 {
   font-family: var(--font-mono);
   font-size: .66rem;
@@ -3325,4 +3327,174 @@ ul, ol { padding: 0; list-style: none; }
   .binder__search { max-width: none; }
   .binder__select { flex: 1 1 100%; }
   .binder__toolbar .btn { width: 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   Объявление о наборе в Академию и секции формы заявления
+   -------------------------------------------------------------------------- */
+.academy-announce {
+  position: relative;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 22px;
+  margin-bottom: 26px;
+  padding: 24px 26px;
+  border: 1px solid rgba(214, 179, 106, .38);
+  border-radius: 20px;
+  background:
+    radial-gradient(600px 240px at 0% 0%, rgba(214, 179, 106, .12), transparent 70%),
+    linear-gradient(180deg, rgba(17, 29, 50, .85), rgba(9, 16, 28, .94));
+}
+.academy-announce__mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 112px;
+  border: 1px solid rgba(214, 179, 106, .55);
+  border-radius: 16px;
+  background: rgba(214, 179, 106, .08);
+  font-family: var(--font-head);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+  text-align: center;
+  line-height: 1.1;
+}
+.academy-announce__mark-top { font-size: .92rem; }
+.academy-announce__mark-bottom { font-size: 1.25rem; }
+.academy-announce__body h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.45rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.academy-announce__body p { color: var(--muted); font-size: .93rem; line-height: 1.65; margin-bottom: 10px; }
+.academy-announce__body b { color: var(--gold-2); font-weight: 600; }
+.academy-announce__list { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.academy-announce__list li {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .03);
+  font-size: .82rem;
+  color: #c3cfdf;
+}
+.academy-announce__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 14px 0 12px; }
+.academy-announce__cols h4 {
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.academy-announce__cols ul li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 6px;
+  color: #c3cfdf;
+  font-size: .87rem;
+  line-height: 1.5;
+}
+.academy-announce__cols ul li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: .58em;
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.academy-announce__warn {
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(214, 179, 106, .08);
+  color: #e6d3a8 !important;
+}
+.form__section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 12px;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+.form__section-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.join__req-note {
+  margin: -6px 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(214, 179, 106, .08);
+  border-left: 3px solid var(--gold);
+  color: #e6d3a8;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+@media (max-width: 720px) {
+  .academy-announce { grid-template-columns: 1fr; padding: 18px 16px; gap: 14px; }
+  .academy-announce__mark { height: auto; flex-direction: row; padding: 10px 14px; width: fit-content; }
+  .academy-announce__cols { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* --------------------------------------------------------------------------
+   Авторизация в шапке: Вход / Регистрация / профиль
+   -------------------------------------------------------------------------- */
+.auth-nav { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
+.auth-nav a,
+.auth-nav__logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: #c0ccdd;
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.auth-nav a:hover,
+.auth-nav__logout:hover { color: #fff; border-color: var(--line-strong); background: rgba(255, 255, 255, .045); }
+.auth-nav__reg { border-color: rgba(214, 179, 106, .45) !important; color: var(--gold-2) !important; }
+.auth-nav__reg:hover { background: rgba(214, 179, 106, .12) !important; border-color: var(--gold) !important; }
+.auth-nav__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 170px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgba(214, 179, 106, .1);
+  border: 1px solid rgba(214, 179, 106, .3);
+  color: var(--gold-2);
+  font-size: .82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.auth-nav__user .icon { width: 15px; height: 15px; flex-shrink: 0; }
+.auth-nav__logout { border-color: var(--line); color: var(--muted); }
+@media (max-width: 1180px) {
+  .auth-nav { margin: 8px 0 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .auth-nav a, .auth-nav__logout { flex: 1 1 auto; justify-content: center; }
 }

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход · ТУ ФСБ России по Нижегородской области</title>
+  <meta name="description" content="Вход на сайт ТУ ФСБ России по Нижегородской области (ролевой проект Live Russia): имя пользователя или e-mail и пароль.">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/auth.css?v=11">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body data-auth-page="login">
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="ТУ ФСБ России по Нижегородской области — на главную">
+        <img src="assets/emblem.svg" alt="" class="brand__emblem" width="44" height="51">
+        <span class="brand__text">
+          <span class="brand__title">ТУ ФСБ</span>
+          <span class="brand__sub">по Нижегородской области</span>
+        </span>
+      </a>
+      <div class="auth-header__side">
+        <div class="auth-nav" id="authNav"></div>
+        <a href="index.html" class="btn btn--ghost btn--sm">← На главную</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <p class="auth-card__forum"><img src="assets/emblem.svg" alt="">Live Russia · Форум</p>
+
+        <div id="authLogged" class="auth-logged" hidden>
+          <div class="auth-logged__icon">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
+          </div>
+          <h2>Вы уже вошли</h2>
+          <p>Текущий пользователь: <b data-auth-name>—</b></p>
+          <div class="auth-logged__actions">
+            <a class="btn btn--gold btn--sm" href="index.html">Перейти на сайт</a>
+            <button class="btn btn--ghost btn--sm" type="button" data-auth-logout>Выйти</button>
+          </div>
+        </div>
+
+        <h1>Вход</h1>
+        <p class="auth-card__lead">Войдите под своей учётной записью Live Russia, чтобы подать заявление в Академию ФСБ и быстрее заполнять форму.</p>
+
+        <div class="auth-msg" id="authMsg" role="status" hidden></div>
+
+        <form class="auth-form" id="loginForm" novalidate>
+          <div class="auth-field">
+            <label for="fLogin">Имя пользователя или e-mail</label>
+            <input type="text" id="fLogin" name="login" autocomplete="username" placeholder="Например: Ivan_Kondr или mail@example.com" maxlength="120">
+            <span class="auth-field__error"></span>
+          </div>
+          <div class="auth-field">
+            <label for="fPassword">Пароль</label>
+            <input type="password" id="fPassword" name="password" autocomplete="current-password" placeholder="Ваш пароль" maxlength="72">
+            <span class="auth-field__error"></span>
+          </div>
+          <div class="auth-row">
+            <label class="auth-check"><input type="checkbox" id="fRemember" name="remember"><span>Запомнить меня</span></label>
+            <button type="button" class="auth-link" data-forgot>Забыли пароль?</button>
+          </div>
+          <button class="btn btn--gold" type="submit">Войти <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        </form>
+
+        <p class="auth-switch">Нет аккаунта? <a class="auth-link" href="register.html">Регистрация</a></p>
+        <p class="auth-note" id="authModeNote">Локальная версия: аккаунт хранится на вашем компьютере (users.json).</p>
+        <p class="auth-disclaimer">Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia и не является официальным сайтом ФСБ России.</p>
+      </div>
+    </div>
+  </main>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  </svg>
+
+  <script src="js/auth.js?v=11"></script>
+  <script src="js/auth-page.js?v=11"></script>
+</body>
+</html>

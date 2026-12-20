@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация · ТУ ФСБ России по Нижегородской области</title>
+  <meta name="description" content="Регистрация на сайте ТУ ФСБ России по Нижегородской области (ролевой проект Live Russia): имя пользователя, e-mail и пароль — как на форуме Live Russia.">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/auth.css?v=11">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body data-auth-page="register">
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="ТУ ФСБ России по Нижегородской области — на главную">
+        <img src="assets/emblem.svg" alt="" class="brand__emblem" width="44" height="51">
+        <span class="brand__text">
+          <span class="brand__title">ТУ ФСБ</span>
+          <span class="brand__sub">по Нижегородской области</span>
+        </span>
+      </a>
+      <div class="auth-header__side">
+        <div class="auth-nav" id="authNav"></div>
+        <a href="index.html" class="btn btn--ghost btn--sm">← На главную</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <p class="auth-card__forum"><img src="assets/emblem.svg" alt="">Live Russia · Форум</p>
+
+        <div id="authLogged" class="auth-logged" hidden>
+          <div class="auth-logged__icon">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
+          </div>
+          <h2>Вы уже зарегистрированы</h2>
+          <p>Текущий пользователь: <b data-auth-name>—</b></p>
+          <div class="auth-logged__actions">
+            <a class="btn btn--gold btn--sm" href="index.html">Перейти на сайт</a>
+            <button class="btn btn--ghost btn--sm" type="button" data-auth-logout>Выйти</button>
+          </div>
+        </div>
+
+        <h1>Регистрация</h1>
+        <p class="auth-card__lead">Создайте учётную запись — как на форуме Live Russia. Имя пользователя совпадает с вашим игровым Nick_Name.</p>
+
+        <div class="auth-msg" id="authMsg" role="status" hidden></div>
+
+        <form class="auth-form" id="registerForm" novalidate>
+          <div class="auth-field">
+            <label for="fUsername">Имя пользователя (игровой Nick_Name)</label>
+            <input type="text" id="fUsername" name="username" autocomplete="username" placeholder="Например: Ivan_Kondr" maxlength="24">
+            <span class="auth-field__hint">3–24 символа: буквы, цифры, дефис и подчёркивание, без пробелов.</span>
+            <span class="auth-field__error"></span>
+          </div>
+          <div class="auth-field">
+            <label for="fEmail">E-mail</label>
+            <input type="email" id="fEmail" name="email" autocomplete="email" placeholder="mail@example.com" maxlength="120">
+            <span class="auth-field__error"></span>
+          </div>
+          <div class="auth-field">
+            <label for="fRegPassword">Пароль</label>
+            <input type="password" id="fRegPassword" name="password" autocomplete="new-password" placeholder="Не короче 6 символов" maxlength="72">
+            <span class="auth-field__error"></span>
+          </div>
+          <div class="auth-field">
+            <label for="fRegPassword2">Подтверждение пароля</label>
+            <input type="password" id="fRegPassword2" name="password2" autocomplete="new-password" placeholder="Повторите пароль" maxlength="72">
+            <span class="auth-field__error"></span>
+          </div>
+          <div class="auth-field">
+            <label class="auth-check" for="fRules">
+              <input type="checkbox" id="fRules" name="rules">
+              <span>Я принимаю правила проекта Live Russia и устав службы, подтверждаю, что регистрируюсь для участия в ролевой игре.</span>
+            </label>
+            <span class="auth-field__error"></span>
+          </div>
+          <button class="btn btn--gold" type="submit">Зарегистрироваться <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        </form>
+
+        <p class="auth-switch">Уже зарегистрированы? <a class="auth-link" href="login.html">Войти</a></p>
+        <p class="auth-note" id="authModeNote">Локальная версия: аккаунт хранится на вашем компьютере (users.json).</p>
+        <p class="auth-disclaimer">Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia и не является официальным сайтом ФСБ России.</p>
+      </div>
+    </div>
+  </main>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  </svg>
+
+  <script src="js/auth.js?v=11"></script>
+  <script src="js/auth-page.js?v=11"></script>
+</body>
+</html>

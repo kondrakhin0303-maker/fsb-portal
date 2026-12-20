@@ -1,0 +1,309 @@
+/* ==========================================================================
+   ТУ ФСБ России по Нижегородской области · Live Russia — авторизация
+   Регистрация и вход «как на форуме Live Russia».
+
+   Режимы работы:
+     - локальный server.py — пользователи в fbs-live-russia-data\users.json,
+       сессия в HttpOnly-cookie (fbs_session);
+     - GitHub Pages / file:// — статический режим: пользователи и сессия
+       хранятся в localStorage браузера (демо-режим без сервера).
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var API = 'api/auth/';
+  var USERS_KEY = 'fbs_auth_users';
+  var SESSION_KEY = 'fbs_auth_session';
+
+  var state = {
+    user: null,
+    staticMode: false,
+    ready: null
+  };
+
+  function readJson(storage, key) {
+    try {
+      var raw = storage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeJson(storage, key, val) {
+    try { storage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  function removeKey(storage, key) {
+    try { storage.removeItem(key); } catch (e) {}
+  }
+
+  /* ------------------------- хэширование пароля (статический режим) ------------------------- */
+  function fallbackHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, ch;
+    for (i = 0; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+  }
+
+  function hashPass(password, salt) {
+    var raw = salt + ':' + password;
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+      }).catch(function () { return fallbackHash(raw); });
+    }
+    return Promise.resolve(fallbackHash(raw));
+  }
+
+  function newSalt() {
+    var a = new Uint8Array(12), i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+    else for (i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  /* ------------------------- статический режим (localStorage) ------------------------- */
+  function staticUsers() {
+    var u = readJson(localStorage, USERS_KEY);
+    return Array.isArray(u) ? u : [];
+  }
+
+  function saveStaticUsers(list) { writeJson(localStorage, USERS_KEY, list); }
+
+  function staticSession() {
+    return readJson(sessionStorage, SESSION_KEY) || readJson(localStorage, SESSION_KEY);
+  }
+
+  function setStaticSession(user, remember) {
+    var sess = { username: user.username, ts: Date.now() };
+    if (remember) {
+      writeJson(localStorage, SESSION_KEY, sess);
+      removeKey(sessionStorage, SESSION_KEY);
+    } else {
+      writeJson(sessionStorage, SESSION_KEY, sess);
+      removeKey(localStorage, SESSION_KEY);
+    }
+  }
+
+  function clearStaticSession() {
+    removeKey(localStorage, SESSION_KEY);
+    removeKey(sessionStorage, SESSION_KEY);
+  }
+
+  function staticMe() {
+    var s = staticSession();
+    if (!s || !s.username) return null;
+    var u = null;
+    staticUsers().forEach(function (x) {
+      if (x.username.toLowerCase() === String(s.username).toLowerCase()) u = x;
+    });
+    return u ? { username: u.username, email: u.email, created: u.created } : null;
+  }
+
+  function staticRegister(data) {
+    var username = String(data.username || '').trim();
+    var email = String(data.email || '').trim().toLowerCase();
+    var password = String(data.password || '');
+    if (!/^[A-Za-zА-Яа-яЁё0-9_\-]{3,24}$/.test(username)) {
+      return Promise.reject(new Error('Имя пользователя: 3–24 символа, буквы, цифры, дефис и подчёркивание (без пробелов).'));
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      return Promise.reject(new Error('Укажите корректный e-mail.'));
+    }
+    if (password.length < 6 || password.length > 72) {
+      return Promise.reject(new Error('Пароль должен быть от 6 до 72 символов.'));
+    }
+    var users = staticUsers();
+    var dup = users.some(function (u) {
+      return u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email;
+    });
+    if (dup) return Promise.reject(new Error('Пользователь с таким именем или e-mail уже зарегистрирован.'));
+    var salt = newSalt();
+    return hashPass(password, salt).then(function (hash) {
+      var user = {
+        username: username,
+        email: email,
+        salt: salt,
+        hash: hash,
+        created: new Date().toISOString()
+      };
+      users.push(user);
+      saveStaticUsers(users);
+      setStaticSession(user, true);
+      return { username: user.username, email: user.email, created: user.created };
+    });
+  }
+
+  function staticLogin(data) {
+    var login = String(data.login || '').trim().toLowerCase();
+    var password = String(data.password || '');
+    var users = staticUsers();
+    var user = null;
+    users.forEach(function (u) {
+      if (u.username.toLowerCase() === login || u.email.toLowerCase() === login) user = u;
+    });
+    if (!user) return Promise.reject(new Error('Неверное имя пользователя или пароль.'));
+    return hashPass(password, user.salt || '').then(function (hash) {
+      if (hash !== user.hash) throw new Error('Неверное имя пользователя или пароль.');
+      setStaticSession(user, !!data.remember);
+      return { username: user.username, email: user.email, created: user.created };
+    });
+  }
+
+  /* ------------------------- серверный режим ------------------------- */
+  function serverRequest(path, options) {
+    options = options || {};
+    return fetch(API + path, {
+      method: options.method || 'GET',
+      headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      credentials: 'same-origin',
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (!j) { var bad = new Error('bad-json'); bad.code = 'bad-json'; throw bad; }
+        if (!r.ok || j.ok === false) throw new Error(j.error || ('Ошибка сервера (' + r.status + ')'));
+        return j;
+      });
+    });
+  }
+
+  /* ------------------------- публичное API ------------------------- */
+  function applyUser(user) {
+    var prev = state.user ? state.user.username : null;
+    state.user = user || null;
+    renderNav();
+    if (prev !== (user ? user.username : null)) {
+      try {
+        document.dispatchEvent(new CustomEvent('fsb:auth', { detail: { user: state.user } }));
+      } catch (e) {}
+    }
+  }
+
+  function init() {
+    if (state.ready) return state.ready;
+    state.ready = fetch(API + 'me', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (!j || typeof j.ok !== 'boolean') { var bad = new Error('bad-json'); bad.code = 'bad-json'; throw bad; }
+        state.staticMode = false;
+        return j.user || null;
+      });
+    }).catch(function () {
+      state.staticMode = true;
+      return staticMe();
+    }).then(function (user) {
+      applyUser(user);
+      return user;
+    });
+    return state.ready;
+  }
+
+  function register(data) {
+    return init().then(function () {
+      if (state.staticMode) return staticRegister(data);
+      return serverRequest('register', { method: 'POST', body: data }).then(function (j) { return j.user; });
+    }).then(function (user) {
+      applyUser(user);
+      return user;
+    });
+  }
+
+  function login(data) {
+    return init().then(function () {
+      if (state.staticMode) return staticLogin(data);
+      return serverRequest('login', { method: 'POST', body: data }).then(function (j) { return j.user; });
+    }).then(function (user) {
+      applyUser(user);
+      return user;
+    });
+  }
+
+  function logout() {
+    return init().then(function () {
+      if (state.staticMode) {
+        clearStaticSession();
+        applyUser(null);
+        return null;
+      }
+      return serverRequest('logout', { method: 'POST' }).then(function () {
+        applyUser(null);
+        return null;
+      }).catch(function () {
+        applyUser(null);
+        return null;
+      });
+    });
+  }
+
+  function onChange(cb) {
+    document.addEventListener('fsb:auth', function (e) { cb(e.detail ? e.detail.user : null); });
+    init().then(function (u) { cb(u); });
+  }
+
+  /* ------------------------- шапка: Вход / Регистрация / профиль ------------------------- */
+  function escapeHtml(str) {
+    return String(str === undefined || str === null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderNav() {
+    var nodes = document.querySelectorAll('#authNav, [data-auth-nav]');
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (state.user) {
+        el.innerHTML =
+          '<span class="auth-nav__user" title="Вы вошли как ' + escapeHtml(state.user.username) + '">' +
+            '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
+            escapeHtml(state.user.username) +
+          '</span>' +
+          '<button class="auth-nav__logout" type="button" data-auth-logout>Выход</button>';
+      } else {
+        el.innerHTML =
+          '<a class="auth-nav__login" href="login.html">Вход</a>' +
+          '<a class="auth-nav__reg" href="register.html">Регистрация</a>';
+      }
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-auth-logout]');
+    if (!btn) return;
+    e.preventDefault();
+    logout().then(function () {
+      renderNav();
+      if (document.body.getAttribute('data-auth-page')) {
+        // на страницах входа/регистрации просто показываем форму заново
+        try { document.dispatchEvent(new CustomEvent('fsb:auth-logout')); } catch (err) {}
+      }
+    });
+  });
+
+  window.FSBAuth = {
+    init: init,
+    register: register,
+    login: login,
+    logout: logout,
+    onChange: onChange,
+    renderNav: renderNav,
+    current: function () { return state.user; },
+    isStatic: function () { return state.staticMode; }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { init(); });
+  } else {
+    init();
+  }
+})();

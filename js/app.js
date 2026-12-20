@@ -320,6 +320,110 @@
   ];
 
   /* ------------------------------------------------------------------------
+     Видео-экзамены: вкладки этапов и панель с видео, билетом и критериями
+     ------------------------------------------------------------------------ */
+  var examTabsEl = $('#examTabs');
+  var examViewerEl = $('#examViewer');
+  var examState = { active: 0 };
+
+  function isVideoEmbed(url) {
+    return /youtube\.com|youtu\.be|rutube\.ru|vk\.com\/video|vimeo\.com/i.test(url);
+  }
+
+  function examVideoHtml(exam) {
+    if (!exam.video) {
+      return '<div class="video-frame">' +
+        '<div class="video-frame__placeholder">' +
+          '<span class="video-frame__play">' + iconSvg('play') + '</span>' +
+          '<span class="video-frame__label">Видео готовится</span>' +
+          '<span class="video-frame__hint">Видео-инструкция для этого этапа ещё не загружена.</span>' +
+        '</div>' +
+      '</div>';
+    }
+    if (isVideoEmbed(exam.video)) {
+      return '<div class="video-frame">' +
+        '<iframe src="' + escapeHtml(exam.video) + '" title="' + escapeHtml(exam.title) + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+      '</div>';
+    }
+    return '<div class="video-frame">' +
+      '<video controls playsinline webkit-playsinline preload="metadata" poster="' + escapeHtml(exam.poster || '') + '">' +
+        '<source src="' + escapeHtml(exam.video) + '" type="video/mp4">' +
+        'Ваш браузер не поддерживает видео. <a href="' + escapeHtml(exam.video) + '" download>Скачать видео</a>.' +
+      '</video>' +
+      '<span class="video-frame__badge">Видео-инструкция</span>' +
+    '</div>';
+  }
+
+  function renderExamViewer() {
+    if (!examViewerEl) return;
+    var exam = ACADEMY_EXAMS[examState.active] || ACADEMY_EXAMS[0];
+    var ticket = (exam.ticket || []).map(function (item) {
+      return '<details><summary>' + escapeHtml(item.q) + '</summary><p>' + escapeHtml(item.a) + '</p></details>';
+    }).join('');
+    var tasks = (exam.tasks || []).map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('');
+    var criteria = (exam.criteria || []).map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('');
+
+    examViewerEl.innerHTML =
+      '<div class="exam-panel">' +
+        '<div class="exam-panel__head">' +
+          '<div>' +
+            '<p class="exam-panel__eyebrow">Этап ' + escapeHtml(exam.num) + ' · Аттестация</p>' +
+            '<h4 class="exam-panel__title">' + escapeHtml(exam.title) + '</h4>' +
+          '</div>' +
+          '<div class="exam-panel__meta">' +
+            '<span>' + escapeHtml(exam.tag) + '</span>' +
+            '<span>' + escapeHtml(exam.duration) + '</span>' +
+            '<span>Билет: ' + (exam.ticket ? exam.ticket.length : 0) + ' вопр.</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="exam-panel__desc">' + escapeHtml(exam.desc) + '</p>' +
+        examVideoHtml(exam) +
+        '<p class="video-caption">Видео-инструкция к этапу. Экзамен принимается по вашей записи: выполните задания билета на видео длительностью 3–7 минут, покажите ник и HUD и отправьте ссылку офицеру академии.</p>' +
+        '<div class="exam-panel__grid">' +
+          '<div><h4>Что показать на видео</h4><ul>' + tasks + '</ul></div>' +
+          '<div class="ticket"><h4>Билет</h4>' + ticket + '</div>' +
+        '</div>' +
+        '<div class="exam-panel__grid">' +
+          '<div><h4>Критерии зачёта</h4><ul>' + criteria + '</ul></div>' +
+          '<div><h4>Как сдать</h4><ul>' +
+            '<li>Запишите экран 3–7 минут без монтажа и склеек.</li>' +
+            '<li>В кадре видны игровой ник и HUD.</li>' +
+            '<li>Ответьте на вопросы билета и прокомментируйте RP-действия голосом.</li>' +
+            '<li>Отправьте ссылку (YouTube, RuTube, облако) офицеру академии в Discord.</li>' +
+          '</ul></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderExamTabs() {
+    if (!examTabsEl) return;
+    examTabsEl.innerHTML = ACADEMY_EXAMS.map(function (exam, i) {
+      var active = i === examState.active;
+      return '<button class="exam-tab' + (active ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" data-exam="' + i + '">' +
+        '<span class="exam-tab__num">' + escapeHtml(exam.num) + '</span>' +
+        '<span class="exam-tab__body"><strong>' + escapeHtml(exam.title) + '</strong><span>' + escapeHtml(exam.tag) + '</span></span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function setExam(index) {
+    if (index < 0 || index >= ACADEMY_EXAMS.length) return;
+    examState.active = index;
+    renderExamTabs();
+    renderExamViewer();
+  }
+
+  if (examTabsEl && examViewerEl && ACADEMY_EXAMS.length) {
+    examTabsEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-exam]');
+      if (!btn) return;
+      setExam(Number(btn.getAttribute('data-exam')));
+    });
+    renderExamTabs();
+    renderExamViewer();
+  }
+
+  /* ------------------------------------------------------------------------
      Шапка: прокрутка, мобильное меню, активный пункт
      ------------------------------------------------------------------------ */
   var header = $('#header');
@@ -648,23 +752,11 @@
   }
 
   /* ------------------------------------------------------------------------
-     Выбор подразделения и переход к форме
+     Переход к форме заявления
      ------------------------------------------------------------------------ */
-  var divisionSelect = $('#fDivision');
-
-  UNITS.forEach(function (d) {
-    var opt = document.createElement('option');
-    opt.value = d.id;
-    opt.textContent = d.name + ' — ' + d.full;
-    divisionSelect.appendChild(opt);
-  });
-
   function selectDivision(id, scroll) {
     var d = divisionById(id);
-    if (!d) return;
-    divisionSelect.value = id;
-    clearFieldError(divisionSelect);
-    showToast((id === 'academy' ? 'Выбрано: ' : 'Выбрано подразделение: ') + d.name);
+    if (d && id === 'academy') showToast('Академия ФСБ: заполните заявление по установленной форме.');
     if (scroll !== false) {
       var join = $('#join');
       if (join) join.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -729,7 +821,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     Форма рапорта
+     Форма заявления в Академию ФСБ (установленная форма: IC + OOC)
      ------------------------------------------------------------------------ */
   var form = $('#joinForm');
   var formSuccess = $('#formSuccess');
@@ -737,43 +829,67 @@
   var motivationCounter = $('#motivationCounter');
   var STORAGE_KEY = 'fbs_lr_applications';
 
+  function textRequired(min, max, label) {
+    return function (v) {
+      v = String(v || '').trim();
+      if (!v) return 'Заполните поле «' + label + '».';
+      if (v.length < min) return 'Слишком коротко — минимум ' + min + ' символов.';
+      if (max && v.length > max) return 'Слишком длинно — максимум ' + max + ' символов.';
+      return '';
+    };
+  }
+
   var fields = {
-    nickname: { el: $('#fNickname'), validate: function (v) {
-      if (!v.trim()) return 'Укажите игровой ник.';
-      if (v.trim().length < 3) return 'Ник слишком короткий — минимум 3 символа.';
-      if (!/^[A-Za-zА-Яа-яЁё0-9_\-\s]+$/.test(v.trim())) return 'Допустимы буквы, цифры, пробел, дефис и подчёркивание.';
+    icName: { el: $('#fIcName'), validate: function (v) {
+      v = v.trim();
+      if (!v) return 'Укажите Имя Фамилия персонажа.';
+      if (v.length < 3) return 'Слишком коротко.';
+      if (!/^[A-Za-zА-Яа-яЁё\-\s]+$/.test(v)) return 'Только буквы, пробел и дефис.';
       return '';
     } },
-    contact: { el: $('#fContact'), validate: function (v) {
-      if (!v.trim()) return 'Укажите Discord или Telegram для связи.';
-      if (v.trim().length < 3) return 'Контакт слишком короткий.';
-      return '';
-    } },
-    age: { el: $('#fAge'), validate: function (v) {
-      if (!v.trim()) return 'Укажите возраст.';
+    icAge: { el: $('#fIcAge'), validate: function (v) {
+      if (!v.trim()) return 'Укажите возраст персонажа.';
       var n = Number(v);
       if (!isFinite(n) || Math.floor(n) !== n) return 'Возраст должен быть целым числом.';
-      if (n < 16) return 'Служба доступна с 16 лет.';
+      if (n < 16) return 'Возраст должен быть не меньше 16 лет.';
       if (n > 70) return 'Проверьте, пожалуйста, возраст.';
       return '';
     } },
-    division: { el: $('#fDivision'), validate: function (v) {
-      if (!v) return 'Выберите подразделение.';
+    icVk: { el: $('#fIcVk'), validate: textRequired(3, 120, 'Контактные данные (VK)') },
+    icPassport: { el: $('#fIcPassport'), validate: textRequired(3, 120, 'Паспорт') },
+    icLicenses: { el: $('#fIcLicenses'), validate: textRequired(2, 200, 'Лицензии') },
+    icMilitary: { el: $('#fIcMilitary'), validate: textRequired(2, 120, 'Военный билет') },
+    nickname: { el: $('#fNickname'), validate: function (v) {
+      if (!v.trim()) return 'Укажите игровой Nick_Name.';
+      if (v.trim().length < 3) return 'Nick_Name слишком короткий — минимум 3 символа.';
+      if (!/^[A-Za-zА-Яа-яЁё0-9_\-\s]+$/.test(v.trim())) return 'Допустимы буквы, цифры, пробел, дефис и подчёркивание.';
       return '';
     } },
-    experience: { el: $('#fExperience'), validate: function (v) {
-      if (!v) return 'Выберите вариант опыта.';
+    level: { el: $('#fLevel'), validate: function (v) {
+      if (!v.trim()) return 'Укажите текущий уровень.';
+      var n = Number(v);
+      if (!isFinite(n) || Math.floor(n) !== n || n < 1) return 'Уровень — целое число от 1.';
+      if (n > 100) return 'Проверьте, пожалуйста, уровень.';
       return '';
     } },
+    experience: { el: $('#fExperience'), validate: function () { return ''; } },
     motivation: { el: $('#fMotivation'), validate: function (v) {
-      if (!v.trim()) return 'Расскажите, почему хотите служить.';
+      if (!v.trim()) return 'Укажите причину поступления в Академию ФСБ.';
       if (v.trim().length < 20) return 'Слишком коротко — нужно минимум 20 символов.';
       return '';
     } },
-    agree: { el: $('#fAgree'), validate: function (v, el) {
-      if (!el.checked) return 'Нужно согласие с правилами и уставом.';
+    charter: { el: $('#fCharter'), validate: function (v) {
+      if (!v) return 'Выберите «Да» или «Нет».';
+      if (v !== 'Да') return 'Без готовности соблюдать устав и приказы поступление невозможно.';
       return '';
-    } }
+    } },
+    course: { el: $('#fCourse'), validate: function (v) {
+      if (!v) return 'Выберите «Да» или «Нет».';
+      if (v !== 'Да') return 'Для поступления необходимо пройти полный курс обучения.';
+      return '';
+    } },
+    violations: { el: $('#fViolations'), validate: textRequired(1, 400, 'Нарушения правил сервера') },
+    workbook: { el: $('#fWorkbook'), validate: textRequired(2, 500, 'Трудовая книжка') }
   };
 
   function fieldWrap(el) { return el.closest('.field'); }
@@ -793,9 +909,8 @@
 
   Object.keys(fields).forEach(function (key) {
     var f = fields[key];
-    var evt = f.el.type === 'checkbox' || f.el.tagName === 'SELECT' ? 'change' : 'input';
+    var evt = f.el.tagName === 'SELECT' ? 'change' : 'input';
     f.el.addEventListener(evt, function () { clearFieldError(f.el); });
-    if (f.el.type === 'checkbox') f.el.addEventListener('change', function () { clearFieldError(f.el); });
   });
 
   motivation.addEventListener('input', function () {
@@ -846,7 +961,7 @@
     var id = '';
     for (var tries = 0; tries < 30; tries++) {
       var num = Math.floor(1000 + Math.random() * 9000);
-      id = 'ФСБ-' + year + '-' + num;
+      id = 'РАП-' + year + '-' + num;
       var exists = list.some(function (a) { return a.id === id; });
       if (!exists) break;
     }
@@ -865,25 +980,34 @@
 
   function buildReportText(app) {
     return [
-      'РАПОРТ О ПРИЁМЕ НА СЛУЖБУ',
+      'ЗАЯВЛЕНИЕ В АКАДЕМИЮ ФСБ',
       'ТУ ФСБ России по Нижегородской области · Ролевой проект «Лайв Раша»',
       '============================================',
       'Номер заявки: ' + app.id,
       'Дата подачи: ' + formatDate(app.date),
       '',
-      'Кандидат: ' + app.nickname,
-      'Возраст: ' + app.age,
-      'Контакт: ' + app.contact,
-      'Желаемое подразделение: ' + app.divisionName,
-      'Опыт в ролевых проектах: ' + app.experience,
-      'Онлайн в день: ' + app.hours,
+      'Я, ' + (app.icName || '') + ', прошу рассмотреть мою кандидатуру на поступление в Академию ФСБ.',
       '',
-      'Мотивация:',
-      app.motivation,
+      'IC:',
+      'Имя Фамилия: ' + (app.icName || ''),
+      'Возраст: ' + (app.icAge || ''),
+      'Контактные данные (VK): ' + (app.icVk || ''),
+      'Паспорт: ' + (app.icPassport || ''),
+      'Лицензии: ' + (app.icLicenses || ''),
+      'Военный билет: ' + (app.icMilitary || ''),
+      '',
+      'OOC:',
+      '4. Игровой Nick_Name: ' + (app.nickname || ''),
+      '5. Текущий уровень: ' + (app.level || ''),
+      '6. Опыт в государственных структурах (если имеется): ' + (app.experience || 'нет'),
+      '7. Причина поступления в Академию ФСБ: ' + (app.motivation || ''),
+      '8. Готовы ли вы соблюдать устав и приказы руководства: ' + (app.charter || ''),
+      '9. Готовы ли вы пройти полный курс обучения: ' + (app.course || ''),
+      '10. Были ли у вас нарушения правил сервера: ' + (app.violations || ''),
+      '11. Ваша трудовая книжка: ' + (app.workbook || ''),
       '',
       '============================================',
-      'Заявка сохранена локально в браузере и будет рассмотрена на собеседовании.',
-      'Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia.'
+      'Заявка подана на поступление в Академию ФСБ. Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia.'
     ].join('\r\n');
   }
 
@@ -892,7 +1016,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'raport-' + app.id + '.txt';
+    a.download = 'zayavlenie-' + app.id + '.txt';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -915,10 +1039,10 @@
         '<li class="my-app">' +
           '<span class="my-app__info">' +
             '<span class="my-app__id">' + escapeHtml(a.id) + '</span>' +
-            '<span class="my-app__meta">' + escapeHtml(a.divisionName) + ' · ' + escapeHtml(a.nickname) + ' · ' + escapeHtml(formatDate(a.date)) + '</span>' +
+            '<span class="my-app__meta">' + escapeHtml(a.icName || a.nickname) + ' · ник ' + escapeHtml(a.nickname) + ' · ' + escapeHtml(formatDate(a.date)) + '</span>' +
           '</span>' +
-          '<button class="icon-btn" type="button" data-download-app="' + idx + '" aria-label="Скачать рапорт" title="Скачать рапорт">' + iconSvg('download') + '</button>' +
-          '<button class="icon-btn icon-btn--danger" type="button" data-remove-app="' + idx + '" aria-label="Удалить рапорт" title="Удалить рапорт">' + iconSvg('close') + '</button>' +
+          '<button class="icon-btn" type="button" data-download-app="' + idx + '" aria-label="Скачать заявление" title="Скачать заявление">' + iconSvg('download') + '</button>' +
+          '<button class="icon-btn icon-btn--danger" type="button" data-remove-app="' + idx + '" aria-label="Удалить заявление" title="Удалить заявление">' + iconSvg('close') + '</button>' +
         '</li>';
     }).join('');
   }
@@ -939,19 +1063,27 @@
         list2.splice(idx, 1);
         saveApplications(list2);
         renderApplications();
-        showToast('Рапорт удалён из списка.');
+        showToast('Заявление удалено из списка.');
       }
     }
   });
 
-  $('#clearApps').addEventListener('click', function () {
-    if (!loadApplications().length) return;
-    saveApplications([]);
-    renderApplications();
-    showToast('Список рапортов очищен.');
-  });
+  var clearAppsBtn = $('#clearApps');
+  if (clearAppsBtn) {
+    clearAppsBtn.addEventListener('click', function () {
+      if (!loadApplications().length) return;
+      saveApplications([]);
+      renderApplications();
+      showToast('Список заявлений очищен.');
+    });
+  }
 
   var currentApp = null;
+
+  function formValue(id) {
+    var el = $('#' + id);
+    return el ? String(el.value || '').trim() : '';
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -959,16 +1091,21 @@
       showToast('Проверьте выделенные поля формы.');
       return;
     }
-    var d = divisionById(divisionSelect.value);
     var payload = {
-      nickname: fields.nickname.el.value.trim(),
-      contact: fields.contact.el.value.trim(),
-      age: Number(fields.age.el.value.trim()),
-      division: divisionSelect.value,
-      divisionName: d ? d.name + ' — ' + d.full : divisionSelect.value,
-      experience: fields.experience.el.value,
-      hours: $('#fHours').value,
-      motivation: fields.motivation.el.value.trim()
+      icName: formValue('fIcName'),
+      icAge: Number(formValue('fIcAge')),
+      icVk: formValue('fIcVk'),
+      icPassport: formValue('fIcPassport'),
+      icLicenses: formValue('fIcLicenses'),
+      icMilitary: formValue('fIcMilitary'),
+      nickname: formValue('fNickname'),
+      level: Number(formValue('fLevel')),
+      experience: formValue('fExperience'),
+      motivation: formValue('fMotivation'),
+      charter: formValue('fCharter'),
+      course: formValue('fCourse'),
+      violations: formValue('fViolations'),
+      workbook: formValue('fWorkbook')
     };
     var submitBtn = form.querySelector('button[type="submit"]');
     var submitHtml = submitBtn ? submitBtn.innerHTML : '';
@@ -982,35 +1119,41 @@
       currentApp = app;
 
       $('#successId').textContent = app.id;
-      $('#successName').textContent = app.nickname;
-      $('#successDivision').textContent = d ? d.name : app.divisionName;
+      $('#successName').textContent = app.icName;
+      $('#successDivision').textContent = 'Академия ФСБ';
       $('#successDate').textContent = formatDate(app.date);
       var st = $('#successStatusText');
       if (st) {
         st.textContent = sent
-          ? 'отправлена офицеру академии. Дежурный офицер свяжется с вами в Discord в течение 48 часов.'
-          : 'сохранена в этом браузере. Чтобы отправить её офицеру, используйте Google Форму или Discord из раздела «Контакты».';
+          ? 'отправлено офицеру академии. Офицер академии свяжется с вами в Discord в течение 48 часов.'
+          : 'сохранено в этом браузере. Чтобы отправить его офицеру, используйте Google Форму или Discord из раздела «Контакты».';
       }
 
       form.hidden = true;
       formSuccess.hidden = false;
       renderApplications();
       formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast(sent ? 'Рапорт ' + app.id + ' отправлен офицеру!' : 'Сервер недоступен — рапорт сохранён локально.');
+      showToast(sent ? 'Заявление ' + app.id + ' отправлено офицеру!' : 'Сервер недоступен — заявление сохранено локально.');
     }
 
     function localFallback() {
       var app = {
         id: generateId(),
         date: new Date().toISOString(),
+        icName: payload.icName,
+        icAge: String(payload.icAge),
+        icVk: payload.icVk,
+        icPassport: payload.icPassport,
+        icLicenses: payload.icLicenses,
+        icMilitary: payload.icMilitary,
         nickname: payload.nickname,
-        contact: payload.contact,
-        age: String(payload.age),
-        division: payload.division,
-        divisionName: payload.divisionName,
+        level: String(payload.level),
         experience: payload.experience,
-        hours: payload.hours,
         motivation: payload.motivation,
+        charter: payload.charter,
+        course: payload.course,
+        violations: payload.violations,
+        workbook: payload.workbook,
         sent: false
       };
       finish(app, false);
@@ -1037,14 +1180,20 @@
       var app = {
         id: res.id,
         date: res.date || new Date().toISOString(),
+        icName: payload.icName,
+        icAge: String(payload.icAge),
+        icVk: payload.icVk,
+        icPassport: payload.icPassport,
+        icLicenses: payload.icLicenses,
+        icMilitary: payload.icMilitary,
         nickname: payload.nickname,
-        contact: payload.contact,
-        age: String(payload.age),
-        division: payload.division,
-        divisionName: payload.divisionName,
+        level: String(payload.level),
         experience: payload.experience,
-        hours: payload.hours,
         motivation: payload.motivation,
+        charter: payload.charter,
+        course: payload.course,
+        violations: payload.violations,
+        workbook: payload.workbook,
         sent: true
       };
       finish(app, true);
@@ -1065,10 +1214,18 @@
     form.hidden = false;
     currentApp = null;
     form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    fields.nickname.el.focus({ preventScroll: true });
+    fields.icName.el.focus({ preventScroll: true });
   });
 
   renderApplications();
+
+  /* Если пользователь вошёл в аккаунт — подставляем его ник в заявление */
+  if (window.FSBAuth) {
+    window.FSBAuth.onChange(function (user) {
+      var nickEl = $('#fNickname');
+      if (user && nickEl && !nickEl.value.trim()) nickEl.value = user.username;
+    });
+  }
 
   /* ------------------------------------------------------------------------
      Фон героя: частицы и связи

@@ -166,7 +166,7 @@
       var st = a.status || 'new';
       if (state.filter !== 'all' && st !== state.filter) return false;
       if (!q) return true;
-      return [a.id, a.nickname, a.contact, a.divisionName, a.motivation, a.date].join(' ').toLowerCase().indexOf(q) !== -1;
+      return [a.id, a.icName, a.nickname, a.icVk, a.contact, a.icPassport, a.icLicenses, a.icMilitary, a.experience, a.motivation, a.violations, a.workbook, a.divisionName, a.date].join(' ').toLowerCase().indexOf(q) !== -1;
     });
   }
 
@@ -207,18 +207,23 @@
         return;
       }
       els.tableWrap.innerHTML = '<table class="admin-table"><thead><tr>' +
-        '<th>Дата</th><th>Номер</th><th>Кандидат</th><th>Возраст</th><th>Подразделение</th><th>Опыт / онлайн</th><th>Мотивация</th><th>Статус</th>' +
+        '<th>Дата</th><th>Номер</th><th>Кандидат</th><th>Возраст / уровень</th><th>IC: документы</th><th>OOC: причина и ответы</th><th>Статус</th>' +
         '</tr></thead><tbody>' + apps.map(function (a) {
           var st = appStatus(a);
           var s = a.status || 'new';
+          var icName = a.icName || a.nickname || '—';
+          var vk = a.icVk || a.contact || '—';
+          var age = a.icAge || a.age || '—';
           return '<tr>' +
             '<td class="muted">' + escapeHtml(formatDate(a.date)) + '</td>' +
             '<td class="mono">' + escapeHtml(a.id) + '</td>' +
-            '<td><strong>' + escapeHtml(a.nickname) + '</strong><div class="muted">' + escapeHtml(a.contact) + '</div></td>' +
-            '<td>' + escapeHtml(a.age) + '</td>' +
-            '<td>' + escapeHtml(a.divisionName || a.division) + '</td>' +
-            '<td class="muted">' + escapeHtml(a.experience || '—') + '<br>' + escapeHtml(a.hours || '') + '</td>' +
-            '<td class="motivation">' + escapeHtml(a.motivation) + '</td>' +
+            '<td><strong>' + escapeHtml(icName) + '</strong><div class="muted">Nick: ' + escapeHtml(a.nickname || '—') + '</div><div class="muted">VK: ' + escapeHtml(vk) + '</div></td>' +
+            '<td>' + escapeHtml(age) + '<div class="muted">ур. ' + escapeHtml(a.level || '—') + '</div></td>' +
+            '<td class="muted">Паспорт: ' + escapeHtml(a.icPassport || '—') + '<br>Лицензии: ' + escapeHtml(a.icLicenses || '—') + '<br>Воен. билет: ' + escapeHtml(a.icMilitary || '—') + '</td>' +
+            '<td class="motivation"><b>7.</b> ' + escapeHtml(a.motivation || '') +
+              (a.experience ? '<br><span class="muted"><b>6.</b> ' + escapeHtml(a.experience) + '</span>' : '') +
+              '<br><span class="muted"><b>8.</b> ' + escapeHtml(a.charter || '—') + ' · <b>9.</b> ' + escapeHtml(a.course || '—') +
+              '<br><b>10.</b> ' + escapeHtml(a.violations || '—') + ' · <b>11.</b> ' + escapeHtml(a.workbook || '—') + '</span></td>' +
             '<td><span class="admin-badge ' + st.cls + '">' + st.text + '</span>' +
               '<div class="admin-actions" style="margin-top:8px">' +
                 '<button class="admin-btn admin-btn--pass' + (s === 'accepted' ? ' is-current' : '') + '" type="button" data-app-id="' + escapeHtml(a.id) + '" data-app-status="accepted">Принять</button>' +
@@ -310,10 +315,10 @@
       });
     } else {
       filename = 'applications.csv';
-      rows.push(['Номер', 'Дата', 'Ник', 'Контакт', 'Возраст', 'Подразделение', 'Опыт', 'Онлайн', 'Мотивация', 'Статус']);
+      rows.push(['Номер', 'Дата', 'Имя Фамилия', 'Nick_Name', 'Возраст', 'Уровень', 'VK', 'Паспорт', 'Лицензии', 'Военный билет', 'Опыт в госструктурах', 'Причина поступления', 'Устав и приказы', 'Полный курс', 'Нарушения правил', 'Трудовая книжка', 'Статус']);
       filteredApplications().forEach(function (a) {
         var st = a.status === 'accepted' ? 'Принят' : a.status === 'rejected' ? 'Отклонён' : 'Новый';
-        rows.push([a.id, formatDate(a.date), a.nickname, a.contact, a.age, a.divisionName || a.division, a.experience, a.hours, a.motivation, st]);
+        rows.push([a.id, formatDate(a.date), a.icName || '', a.nickname || '', a.icAge || a.age || '', a.level || '', a.icVk || a.contact || '', a.icPassport || '', a.icLicenses || '', a.icMilitary || '', a.experience || '', a.motivation || '', a.charter || '', a.course || '', a.violations || '', a.workbook || '', st]);
       });
     }
     var csv = '\ufeff' + rows.map(function (row) { return row.map(csvCell).join(';'); }).join('\r\n');
