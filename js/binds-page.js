@@ -142,9 +142,9 @@
     cardsEl.innerHTML = list.map(function (it) {
       var idx = ITEMS.indexOf(it);
       var color = COLORS[it.div] || '#d6b36a';
-      return '<article class="bind-card" data-idx="' + idx + '">' +
-        '<p class="bind-card__cat" style="color:' + color + '">' + escapeHtml(it.div) + ' · ' + escapeHtml(it.sec) + '</p>' +
+      return '<article class="bind-card" data-idx="' + idx + '" data-div="' + escapeHtml(it.div) + '">' +
         '<h3 class="bind-card__title">' + escapeHtml(it.name) + '</h3>' +
+        '<p class="bind-card__cat" style="color:' + color + '">' + escapeHtml(it.div) + ' · ' + escapeHtml(it.sec) + '</p>' +
         '<pre class="bind-code"><code>' + escapeHtml(it.text) + '</code></pre>' +
         (it.basis ? '<p class="bind-card__basis">' + escapeHtml(it.basis) + '</p>' : '') +
         '<div class="bind-card__foot">' +

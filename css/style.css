@@ -3286,8 +3286,30 @@ ul, ol { padding: 0; list-style: none; }
   margin-right: auto;
 }
 .binder__cards { margin-top: 2px; }
-.binder .bind-card__cat { margin-bottom: 6px; font-weight: 600; }
-.binder .bind-card__title { font-size: 1.18rem; margin-bottom: 10px; }
+.binder .bind-card { position: relative; overflow: hidden; padding-left: 24px; }
+.binder .bind-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--gold);
+}
+.binder .bind-card[data-div="УСБ"]::before { background: #e06a6a; }
+.binder .bind-card[data-div="Управление «М»"]::before { background: #6aa7ff; }
+.binder .bind-card[data-div="СУ ФСБ"]::before { background: #b28cff; }
+.binder .bind-card[data-div="ОРУ"]::before { background: #5fd0c0; }
+.binder .bind-card[data-div="ЦСН «А»"]::before { background: #f08a4b; }
+.binder .bind-card[data-div="Академия ФСБ"]::before { background: #7fb3ff; }
+.binder .bind-card__title {
+  font-size: 1.22rem;
+  margin-bottom: 6px;
+  color: var(--gold-2);
+  text-transform: none;
+  letter-spacing: .01em;
+}
+.binder .bind-card__cat { margin-bottom: 10px; font-weight: 600; }
 .binder .bind-code { margin-bottom: 10px; }
 .binder .bind-code code { font-size: .78rem; }
 .bind-card__basis {
