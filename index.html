@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ТУ ФСБ России по Нижегородской области · Live Russia</title>
+  <meta name="description" content="Территориальное управление Федеральной службы безопасности Российской Федерации по Нижегородской области — ролевой проект «Лайв Раша» (Live Russia): подразделения, Академия ФСБ, видео-экзамены, экзамен на 35 вопросов, законы, бинды и форма рапорта.">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+
+  <!-- SVG-спрайт иконок -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 2.8v5.4c0 4.6-2.9 8.2-7 9.8-4.1-1.6-7-5.2-7-9.8V5.8L12 3z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 3v17M8 20h8M4.5 7h15"/><path d="M4.5 7l-2.5 6h5l-2.5-6zM2 13a2.5 2.5 0 005 0"/><path d="M19.5 7l-2.5 6h5l-2.5-6zM17 13a2.5 2.5 0 005 0"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8L12 3z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c.6-3.4 3.1-5.3 6.5-5.3s5.9 1.9 6.5 5.3"/><path d="M16 5.2a3.2 3.2 0 010 6.1M17.5 14.9c2.1.7 3.5 2.4 4 5.1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.5 4 5.5 4 9s-1.3 6.5-4 9c-2.7-2.5-4-5.5-4-9s1.3-6.5 4-9z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h4M11 16.5h4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v8a2.5 2.5 0 01-2.5 2.5H11l-4.5 4v-4H6.5A2.5 2.5 0 014 13.5v-8z"/><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/></symbol>
+    <symbol id="i-academy" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5z"/><path d="M6.5 11.8V16c1.6 1.4 3.5 2.1 5.5 2.1s3.9-.7 5.5-2.1v-4.2"/><path d="M21.5 9.5V15"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="14" height="14" rx="2"/><path d="M16.5 10l5-3v10l-5-3"/></symbol>
+  </svg>
+
+  <!-- Верхняя служебная строка -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <span class="topbar__status"><i class="dot"></i> Сервер Live Russia: онлайн</span>
+      <span class="topbar__item">ТУ ФСБ России по Нижегородской области</span>
+      <span class="topbar__time" id="mskClock">МСК 00:00:00</span>
+    </div>
+  </div>
+
+  <!-- Шапка -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="#top" class="brand" aria-label="ТУ ФСБ России по Нижегородской области — на главную">
+        <img src="assets/emblem.svg" alt="" class="brand__emblem" width="44" height="51">
+        <span class="brand__text">
+          <span class="brand__title">ТУ ФСБ</span>
+          <span class="brand__sub">по Нижегородской области</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Основная навигация">
+        <a href="#divisions" class="nav__link">Подразделения</a>
+        <a href="#academy" class="nav__link">Академия</a>
+        <a href="#laws" class="nav__link">Законы</a>
+        <a href="#binds" class="nav__link">Бинды</a>
+        <a href="#news" class="nav__link">Новости</a>
+        <a href="#join" class="nav__link">Вступление</a>
+        <a href="#contacts" class="nav__link">Контакты</a>
+        <a href="#join" class="btn btn--gold btn--sm nav__cta">Подать рапорт</a>
+      </nav>
+
+      <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Герой -->
+    <section class="hero" id="top">
+      <canvas class="hero__canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero__grid" aria-hidden="true"></div>
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="container hero__inner">
+        <div class="hero__content">
+          <p class="eyebrow reveal"><span class="eyebrow__line"></span> Ролевой проект «Лайв Раша»</p>
+          <h1 class="hero__title reveal" style="--d:80ms">Территориальное<br><span>управление</span></h1>
+          <p class="hero__org reveal" style="--d:120ms">Федеральной службы безопасности<br>Российской Федерации<br>по Нижегородской области</p>
+          <p class="hero__lead reveal" style="--d:160ms">ТУ ФСБ России по Нижегородской области — территориальный орган безопасности ролевого проекта Live Russia. Шесть подразделений и одна цель — порядок, закон и безопасность граждан.</p>
+          <div class="hero__actions reveal" style="--d:240ms">
+            <a href="#divisions" class="btn btn--gold">Выбрать подразделение <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            <a href="#join" class="btn btn--ghost">Как вступить</a>
+          </div>
+
+          <dl class="stats reveal" id="stats" style="--d:320ms">
+            <div class="stat">
+              <dt>Подразделений</dt>
+              <dd><span class="stat__num" data-count="6">0</span></dd>
+            </div>
+            <div class="stat">
+              <dt>Сотрудников</dt>
+              <dd><span class="stat__num" data-count="128">0</span><span class="stat__suffix">+</span></dd>
+            </div>
+            <div class="stat">
+              <dt>Проведено операций</dt>
+              <dd><span class="stat__num" data-count="1240">0</span><span class="stat__suffix">+</span></dd>
+            </div>
+            <div class="stat">
+              <dt>Режим службы</dt>
+              <dd>24/7</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero__visual reveal" style="--d:200ms" aria-hidden="true">
+          <div class="emblem-stage">
+            <div class="emblem-stage__ring emblem-stage__ring--1"></div>
+            <div class="emblem-stage__ring emblem-stage__ring--2"></div>
+            <div class="emblem-stage__ring emblem-stage__ring--3"></div>
+            <div class="emblem-stage__glow"></div>
+            <img src="assets/emblem.svg" alt="" class="emblem-stage__img" width="240" height="280">
+            <span class="tag tag--1">ЦСН «А»</span>
+            <span class="tag tag--2">УСБ</span>
+            <span class="tag tag--3">ОРУ</span>
+            <span class="tag tag--4">Управление «М»</span>
+            <span class="tag tag--5">Академия ФСБ</span>
+            <span class="tag tag--6">СУ ФСБ</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#about" class="hero__scroll" aria-label="Листать вниз"><span></span></a>
+    </section>
+
+    <!-- Бегущая строка -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <div class="ticker__group">
+          <span>Служба</span><i>★</i><span>Честь</span><i>★</i><span>Законность</span><i>★</i><span>Готовность</span><i>★</i><span>Дисциплина</span><i>★</i><span>Ответственность</span><i>★</i>
+        </div>
+        <div class="ticker__group">
+          <span>Служба</span><i>★</i><span>Честь</span><i>★</i><span>Законность</span><i>★</i><span>Готовность</span><i>★</i><span>Дисциплина</span><i>★</i><span>Ответственность</span><i>★</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- О службе -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">О службе</p>
+          <h2 class="section__title">Порядок держится на <span>дисциплине</span></h2>
+          <p class="section__lead">ТУ ФСБ России по Нижегородской области объединяет шесть подразделений — от территориального отдела до Центра специального назначения. Каждый сотрудник проходит стажировку, присягу и служит по единому уставу проекта.</p>
+        </div>
+
+        <div class="about">
+          <div class="about__text reveal">
+            <p>Управление отвечает за всё, что происходит на территории Live Russia: от патрулирования улиц и охраны объектов до расследования преступлений и силовых операций. Мы играем по правилам проекта и требуем того же от каждого бойца.</p>
+            <p>Карьера строится по званиям: от стажёра до руководителя подразделения. Особо отличившиеся сотрудники переводятся в ЦСН «А» или получают должность в центральном аппарате.</p>
+            <blockquote class="quote">
+              <p>«Безопасность — это не должность, а ежедневная ответственность каждого, кто надел форму».</p>
+              <footer>— Начальник ТУ ФСБ России по Нижегородской области, позывной «Сокол»</footer>
+            </blockquote>
+            <div class="about__links">
+              <a class="btn btn--ghost btn--sm" href="ranks.html">Звания и устав <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+              <a class="btn btn--ghost btn--sm" href="trainer.html">Тренажёр для подготовки</a>
+            </div>
+          </div>
+
+          <div class="about__cards">
+            <article class="feature reveal" style="--d:80ms">
+              <div class="feature__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></div>
+              <h3>Дисциплина</h3>
+              <p>Единый устав, субординация и чёткие регламенты для каждого подразделения. Приказ старшего по званию — закон.</p>
+            </article>
+            <article class="feature reveal" style="--d:160ms">
+              <div class="feature__icon"><svg class="icon" aria-hidden="true"><use href="#i-scales"></use></svg></div>
+              <h3>Законность</h3>
+              <p>Любое задержание и обыск оформляются по кодексам проекта. За превышение полномочий отвечает УСБ.</p>
+            </article>
+            <article class="feature reveal" style="--d:240ms">
+              <div class="feature__icon"><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></div>
+              <h3>Готовность</h3>
+              <p>Дежурные смены, тревожные группы и ЦСН «А» на связи круглосуточно. Время реакции — минуты.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Подразделения -->
+    <section class="section section--alt" id="divisions">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div>
+            <p class="eyebrow">Структура</p>
+            <h2 class="section__title">Шесть подразделений <span>службы</span></h2>
+          </div>
+          <p class="section__lead section__lead--narrow">Нажмите «Подробнее», чтобы узнать задачи, требования и структуру подразделения, или сразу подайте рапорт.</p>
+        </div>
+
+        <div class="divisions-grid" id="divisionsGrid"><!-- карточки подразделений строятся скриптом --></div>
+
+        <div class="divisions-note reveal">
+          <svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>
+          <p>Не знаете, какое подразделение выбрать? Подайте рапорт в Территориальный отдел — на стажировке наставник поможет определиться с направлением.</p>
+          <button class="link-btn" type="button" data-join="tu">Подать рапорт в Территориальный отдел <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Академия ФСБ -->
+    <section class="section" id="academy">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div>
+            <p class="eyebrow">Учебное заведение</p>
+            <h2 class="section__title">Академия <span>ФСБ</span></h2>
+          </div>
+          <p class="section__lead section__lead--narrow">На форуме Live Russia академия представлена разделом «Академия ФСБ Нижегородской области». Здесь гражданские игроки получают допуск к службе.</p>
+        </div>
+
+        <div class="academy">
+          <div class="academy__intro reveal">
+            <div class="academy__badge">
+              <div class="academy__badge-icon"><svg class="icon" aria-hidden="true"><use href="#i-academy"></use></svg></div>
+              <div>
+                <strong>Академия ФСБ</strong>
+                <span>Нижегородской области · Live Russia</span>
+              </div>
+            </div>
+            <p class="academy__text">Академия при ТУ ФСБ России по Нижегородской области — первая ступень службы для гражданских игроков. За курс кандидат изучает законодательство проекта и устав ФСБ, осваивает огневую и тактическую подготовку, отрабатывает RP-ситуации и сдаёт теорию с практикой.</p>
+            <ul class="checks">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Возраст от 16 лет и чистый чат</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Знание правил проекта Live Russia</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Discord и микрофон для занятий</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Готовность записывать видео-экзамены</li>
+            </ul>
+            <div class="academy__facts">
+              <div><span>Набор</span><strong>каждую неделю</strong></div>
+              <div><span>Курс</span><strong>5 занятий</strong></div>
+              <div><span>Формат</span><strong>Discord + сервер</strong></div>
+              <div><span>Выпуск</span><strong>допуск к стажировке</strong></div>
+            </div>
+            <div class="academy__actions">
+              <button class="btn btn--gold" type="button" data-join="academy">Подать рапорт в академию <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+              <a href="#laws" class="btn btn--ghost">Изучить законы</a>
+            </div>
+          </div>
+
+          <div class="academy__program reveal" style="--d:100ms">
+            <div class="academy__program-head">
+              <h3>Программа обучения</h3>
+              <span class="badge badge--gold">Начальник — «Профессор»</span>
+            </div>
+            <ol class="modules">
+              <li class="module">
+                <span class="module__num">01</span>
+                <div>
+                  <h4>Правовая подготовка</h4>
+                  <p>Конституция РФ, ФЗ «О ФСБ», ФЗ об ОРД, гостайна, КоАП и единая система органов безопасности. Разбор статей по билетам.</p>
+                </div>
+              </li>
+              <li class="module">
+                <span class="module__num">02</span>
+                <div>
+                  <h4>Огневая и тактическая подготовка</h4>
+                  <p>Обращение с оружием, стрельба по мишеням, работа в группе, задержание и оцепление.</p>
+                </div>
+              </li>
+              <li class="module">
+                <span class="module__num">03</span>
+                <div>
+                  <h4>RP-отыгровка и документы</h4>
+                  <p>Удостоверение, задержание, досмотр, изъятие, доклад по рации и общение с гражданами по уставу.</p>
+                </div>
+              </li>
+              <li class="module">
+                <span class="module__num">04</span>
+                <div>
+                  <h4>Аттестация и видео-экзамены</h4>
+                  <p>Теория, практика и запись видео-экзамена. После сдачи — присяга и допуск к стажировке в подразделении.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Видео-экзамены -->
+        <div class="exams" id="exams">
+          <div class="exams__head">
+            <div>
+              <p class="eyebrow">Аттестация</p>
+              <h3 class="section__title section__title--sm">Видео-экзамены</h3>
+            </div>
+            <p class="section__lead section__lead--narrow">Четыре этапа аттестации. К каждому — видео-инструкция. Сам экзамен принимается по видео: кандидат записывает экран, выполняет задания билета и отправляет ссылку офицеру академии.</p>
+          </div>
+
+          <div class="exams__layout reveal">
+            <div class="exams__tabs" id="examTabs" role="tablist" aria-label="Этапы аттестации"></div>
+            <div class="exams__viewer" id="examViewer"></div>
+          </div>
+
+          <div class="exams__how">
+            <article class="exam-step reveal">
+              <span class="exam-step__num">1</span>
+              <h4>Получите билет</h4>
+              <p>После курса лекций офицер академии выдаёт билет: вопросы по законам и практические задания.</p>
+            </article>
+            <article class="exam-step reveal" style="--d:70ms">
+              <span class="exam-step__num">2</span>
+              <h4>Запишите видео</h4>
+              <p>Запись экрана 3–7 минут: отвечаете на вопросы, показываете RP-действия и комментируете их голосом.</p>
+            </article>
+            <article class="exam-step reveal" style="--d:140ms">
+              <span class="exam-step__num">3</span>
+              <h4>Отправьте на проверку</h4>
+              <p>Ссылка на YouTube, RuTube или облачный диск — в Discord академии. Оценка и разбор ошибок — в течение 48 часов.</p>
+            </article>
+          </div>
+
+          <div class="exam-req reveal">
+            <span class="exam-req__label">Требования к видео</span>
+            <ul>
+              <li>3–7 минут</li>
+              <li>виден ник и HUD</li>
+              <li>без монтажа и склеек</li>
+              <li>голосовые комментарии</li>
+              <li>одна попытка на этап</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Экзамен: 35 вопросов -->
+        <div class="exam-block" id="exam">
+          <div class="exams__head">
+            <div>
+              <p class="eyebrow">Аттестация · теория</p>
+              <h3 class="section__title section__title--sm">Экзамен: 35 вопросов</h3>
+            </div>
+            <p class="section__lead section__lead--narrow">Итоговый тест по законам Live Russia. Проходной балл — 30 из 35, время — 20 минут. Экзамен проходит на отдельной защищённой странице.</p>
+          </div>
+
+          <div class="exam-cta">
+            <div class="exam-block__info reveal">
+              <h4>Защита от списывания</h4>
+              <ul class="checks">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>35 вопросов по ФЗ о ФСБ, ОРД, гостайне, КоАП, Конституции и другим актам</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Вопросы и варианты ответов <b>перемешиваются на сервере</b>; правильные ответы в браузер не передаются</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Полноэкранный режим, таймер 20 минут, без возврата к прошлым вопросам</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Переключение вкладки, потеря фокуса, выход из полного экрана и копирование фиксируются: <b>3 нарушения — аннулирование</b></span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Только <b>ВК ID</b> и <b>игровой ник (позывной)</b> — без почты и ФИО</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>После завершения — разбор ошибок, протокол и запись результата у офицера академии</span></li>
+              </ul>
+            </div>
+            <div class="exam-cta__side reveal" style="--d:100ms">
+              <h4>Начать аттестацию</h4>
+              <p class="exam-block__text">Экзамен открывается на отдельной странице. Не закрывайте её и не переключайте вкладки во время теста.</p>
+              <div class="exam-block__actions">
+                <a class="btn btn--gold" href="exam.html" target="_blank" rel="noopener">Открыть страницу экзамена <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+                <button class="btn btn--ghost" type="button" id="googleFormBtn"><svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg> Google Форма</button>
+              </div>
+              <p class="exam-block__hint" id="googleFormHint">Google Форма: 35 вопросов, поля «ВК ID» и «Игровой ник», без сбора e-mail. Ссылка на форму добавляется в <code>GOOGLE_FORM_URL</code> в <code>js/app.js</code> (как создать — см. <code>tools/create_exam_form.gs</code>).</p>
+              <p class="exam-block__decree"><a class="link-btn" href="trainer.html">Тренажёр для подготовки (35 вопросов с ответами) <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a></p>
+              <p class="exam-block__decree"><button class="link-btn" type="button" data-law="academy-decree"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg> Федеральное постановление об Академии ФСБ</button></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Законы -->
+    <section class="section section--alt" id="laws">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div>
+            <p class="eyebrow">Свод законов</p>
+            <h2 class="section__title">Законы <span>Live Russia</span></h2>
+          </div>
+          <p class="section__lead section__lead--narrow">Нормативные акты с официального форума проекта. Полные тексты открываются прямо на сайте — с поиском, копированием и скачиванием.</p>
+        </div>
+
+        <div class="laws-toolbar reveal">
+          <div class="filter-chips" id="lawsFilter" role="tablist" aria-label="Категории законов"></div>
+          <label class="search-box" for="lawsSearch">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input type="search" id="lawsSearch" placeholder="Поиск: ФСБ, ОРД, гостайна, КоАП…" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="laws-grid" id="lawsGrid"></div>
+        <p class="laws-empty" id="lawsEmpty" hidden>По вашему запросу ничего не найдено. Попробуйте изменить запрос или выбрать другую категорию.</p>
+
+        <p class="laws-note reveal"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg> <span>Тексты законов взяты из открытых тем форума <a href="https://forum.liverussia.online/forums/178/" target="_blank" rel="noopener">forum.liverussia.online</a> и приведены для удобства чтения. Если редакция на форуме обновилась — ориентируйтесь на первоисточник.</span></p>
+      </div>
+    </section>
+
+    <!-- Бинды -->
+    <section class="section" id="binds">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <div>
+            <p class="eyebrow">Горячие клавиши</p>
+            <h2 class="section__title">Бинды <span>ФСБ</span></h2>
+          </div>
+          <p class="section__lead section__lead--narrow">Выберите подразделение, найдите ситуацию и скопируйте строки — вставьте их в биндер. <b id="bindsTotal">122</b> бинда по 7 подразделениям.</p>
+        </div>
+
+        <div class="binder">
+          <div class="binder__chips" id="bindsChips"></div>
+          <div class="binder__toolbar">
+            <label class="search-box binder__search" for="bindsSearch">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+              <input type="search" id="bindsSearch" placeholder="Поиск: удостоверение, задержание, КТО, допрос…" autocomplete="off">
+            </label>
+            <select id="bindsSection" class="binder__select" aria-label="Раздел биндов"><option value="">Все разделы</option></select>
+            <span class="binder__count" id="bindsCount"></span>
+            <button class="btn btn--ghost btn--sm" type="button" id="downloadBinds"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Скачать .txt</button>
+          </div>
+          <div class="binds-grid binder__cards" id="bindsGrid"></div>
+          <p class="laws-empty" id="bindsEmpty" hidden>Ничего не найдено — измените запрос или выберите другое подразделение.</p>
+        </div>
+
+        <details class="ahk-box reveal">
+          <summary>
+            <span class="ahk-box__title"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"></use></svg> Пример скрипта AutoHotkey для ПК</span>
+            <span class="faq-item__icon"></span>
+          </summary>
+          <div class="ahk-box__body">
+            <p>Скрипт открывает чат клавишей <code>{F6}</code> и отправляет строки бинда. Если в вашем клиенте чат открывается другой клавишей или текст не отправляется — замените <code>{F6}</code> на <code>{T}</code>, а <code>SendInput</code> на <code>Send</code>. Запускайте от имени администратора, если игра запущена от администратора.</p>
+            <pre class="bind-code"><code id="ahkCode"></code></pre>
+            <div class="ahk-box__actions">
+              <button class="btn btn--gold btn--sm" type="button" id="copyAhk"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Скопировать скрипт</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="downloadAhk"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Скачать .ahk</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="binds-rules reveal">
+          <h3>Памятка по отыгровке</h3>
+          <ul class="checks">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span><b>/me</b> — действие от первого лица, <b>/do</b> — описание обстановки от третьего лица (с большой буквы и с точкой).</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Не описывайте в <b>/do</b> действия и мысли другого игрока — только свою часть сцены.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Строки без команды в бинде — обычная речь в чат; меняйте <b>[ник]</b>, <b>[место]</b>, <b>[причина]</b> на свои значения.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>ФСБ — секретная организация: в представлении и докладах используются только позывные, без ФИО.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Новости -->
+    <section class="section section--alt" id="news">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Сводка</p>
+          <h2 class="section__title">Новости <span>службы</span></h2>
+        </div>
+
+        <div class="news">
+          <article class="news-featured reveal">
+            <div class="news-featured__top">
+              <span class="badge badge--gold">Набор</span>
+              <time datetime="2026-12-19">19 декабря 2026</time>
+            </div>
+            <h3>Открыт набор в ЦСН «А»</h3>
+            <p>Центр специального назначения приглашает сотрудников с опытом службы от двух недель. Кандидатам предстоит пройти тактическую проверку, стрелковые испытания и собеседование с командиром подразделения.</p>
+            <div class="news-featured__tags">
+              <span>Штурмовая группа</span>
+              <span>Группа снайперов</span>
+              <span>Группа поддержки</span>
+            </div>
+            <button class="btn btn--gold btn--sm" type="button" data-join="a">Подать рапорт <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            <span class="news-featured__mark" aria-hidden="true">А</span>
+          </article>
+
+          <div class="news-list">
+            <article class="news-item reveal" style="--d:60ms">
+              <div class="news-item__meta"><span class="badge">Академия</span><time datetime="2026-12-18">18.12.2026</time></div>
+              <h3>Академия ФСБ открыла набор на новый поток</h3>
+              <p>Приём рапортов в академию открыт. Кандидатам предстоит изучить законодательство, сдать теорию и записать видео-экзамены.</p>
+            </article>
+            <article class="news-item reveal" style="--d:100ms">
+              <div class="news-item__meta"><span class="badge">Законы</span><time datetime="2026-12-16">16.12.2026</time></div>
+              <h3>Свод законов Live Russia теперь на сайте</h3>
+              <p>Конституция, ФЗ о ФСБ, ОРД, гостайна, КоАП и другие документы с форума доступны для чтения, поиска и скачивания.</p>
+            </article>
+            <article class="news-item reveal" style="--d:140ms">
+              <div class="news-item__meta"><span class="badge">Итоги</span><time datetime="2026-12-15">15.12.2026</time></div>
+              <h3>Итоги недели: 14 задержаний и 3 раскрытых дела</h3>
+              <p>Совместная работа ОРУ и СУ ФСБ позволила закрыть три дела о нападениях на граждан и изъять нелегальное снаряжение.</p>
+            </article>
+            <article class="news-item reveal" style="--d:180ms">
+              <div class="news-item__meta"><span class="badge">УСБ</span><time datetime="2026-12-11">11.12.2026</time></div>
+              <h3>Аттестация личного состава прошла успешно</h3>
+              <p>Управление собственной безопасности проверило 42 сотрудника. Замечания получили трое, дисциплинарных взысканий нет.</p>
+            </article>
+            <article class="news-item reveal" style="--d:220ms">
+              <div class="news-item__meta"><span class="badge">Управление «М»</span><time datetime="2026-12-07">07.12.2026</time></div>
+              <h3>Усилена проверка кандидатов при приёме</h3>
+              <p>Теперь каждый кандидат проходит дополнительную беседу с сотрудником Управления «М» перед началом стажировки.</p>
+            </article>
+            <article class="news-item reveal" style="--d:260ms">
+              <div class="news-item__meta"><span class="badge">Операция</span><time datetime="2026-12-02">02.12.2026</time></div>
+              <h3>Совместная операция ОРУ и ЦСН «А»</h3>
+              <p>На окраине города пресечена деятельность группы, планировавшей нападение на объект инфраструктуры. Задержано пять человек.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Руководство -->
+    <section class="section" id="staff">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Командный состав</p>
+          <h2 class="section__title">Руководство <span>управления</span></h2>
+          <p class="section__lead">Ролевой состав ТУ ФСБ России по Нижегородской области. ФСБ — секретная организация: ФИО сотрудников не раскрываются, на сайте указаны только позывные. Все данные вымышлены и не относятся к реальным государственным органам.</p>
+        </div>
+
+        <div class="staff-grid">
+          <article class="staff-card staff-card--lead reveal">
+            <div class="staff-card__ava">СК</div>
+            <div class="staff-card__body">
+              <h3>«Сокол»</h3>
+              <p class="staff-card__role">Начальник ТУ ФСБ России по Нижегородской области</p>
+              <p class="staff-card__unit">Руководство управления</p>
+            </div>
+            <span class="staff-card__status"><i class="dot"></i> на связи</span>
+          </article>
+
+          <article class="staff-card reveal" style="--d:60ms">
+            <div class="staff-card__ava">ФР</div>
+            <div class="staff-card__body">
+              <h3>«Форпост»</h3>
+              <p class="staff-card__role">Первый заместитель начальника ТУ</p>
+              <p class="staff-card__unit">Аппарат управления</p>
+            </div>
+            <span class="staff-card__status"><i class="dot"></i> на связи</span>
+          </article>
+
+          <article class="staff-card reveal" style="--d:120ms">
+            <div class="staff-card__ava">АР</div>
+            <div class="staff-card__body">
+              <h3>«Арбитр»</h3>
+              <p class="staff-card__role">Начальник УСБ</p>
+              <p class="staff-card__unit">Собственная безопасность</p>
+            </div>
+            <span class="staff-card__status"><i class="dot"></i> на связи</span>
+          </article>
+
+          <article class="staff-card reveal" style="--d:180ms">
+            <div class="staff-card__ava">ШТ</div>
+            <div class="staff-card__body">
+              <h3>«Штиль»</h3>
+              <p class="staff-card__role">Начальник Управления «М»</p>
+              <p class="staff-card__unit">Контрразведка</p>
+            </div>
+            <span class="staff-card__status"><i class="dot dot--away"></i> в сети</span>
+          </article>
+
+          <article class="staff-card reveal" style="--d:240ms">
+            <div class="staff-card__ava">КД</div>
+            <div class="staff-card__body">
+              <h3>«Кодекс»</h3>
+              <p class="staff-card__role">Начальник СУ ФСБ</p>
+              <p class="staff-card__unit">Следственное управление</p>
+            </div>
+            <span class="staff-card__status"><i class="dot"></i> на связи</span>
+          </article>
+
+          <article class="staff-card reveal" style="--d:300ms">
+            <div class="staff-card__ava">КМ</div>
+            <div class="staff-card__body">
+              <h3>«Компас»</h3>
+              <p class="staff-card__role">Начальник ОРУ</p>
+              <p class="staff-card__unit">Оперативно-розыскное управление</p>
+            </div>
+            <span class="staff-card__status"><i class="dot"></i> на связи</span>
+          </article>
+
+          <article class="staff-card reveal" style="--d:360ms">
+            <div class="staff-card__ava">ВК</div>
+            <div class="staff-card__body">
+              <h3>«Вектор»</h3>
+              <p class="staff-card__role">Командир ЦСН «А»</p>
+              <p class="staff-card__unit">Центр специального назначения</p>
+            </div>
+            <span class="staff-card__status"><i class="dot dot--away"></i> в сети</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Вступление -->
+    <section class="section section--alt" id="join">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Набор кандидатов</p>
+          <h2 class="section__title">Как вступить на <span>службу</span></h2>
+        </div>
+
+        <div class="join">
+          <div class="join__info">
+            <ol class="steps">
+              <li class="step reveal">
+                <span class="step__num">01</span>
+                <div>
+                  <h3>Рапорт</h3>
+                  <p>Заполните форму на сайте и выберите подразделение, в котором хотите служить.</p>
+                </div>
+              </li>
+              <li class="step reveal" style="--d:80ms">
+                <span class="step__num">02</span>
+                <div>
+                  <h3>Собеседование</h3>
+                  <p>Дежурный офицер свяжется с вами в Discord в течение 48 часов и задаст несколько вопросов.</p>
+                </div>
+              </li>
+              <li class="step reveal" style="--d:160ms">
+                <span class="step__num">03</span>
+                <div>
+                  <h3>Стажировка</h3>
+                  <p>Три дня практики под наставником: устав, регламенты, первые вызовы и работа в команде.</p>
+                </div>
+              </li>
+              <li class="step reveal" style="--d:240ms">
+                <span class="step__num">04</span>
+                <div>
+                  <h3>Присяга</h3>
+                  <p>Торжественное принятие присяги, выдача удостоверения и распределение по отделам.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="join__req reveal">
+              <h3>Общие требования</h3>
+              <ul class="checks">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Возраст от 16 лет</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Адекватное поведение и чистый чат</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Знание правил проекта Live Russia</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Микрофон и Discord для собеседования</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Онлайн от 2 часов в день</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="join__form-wrap reveal" style="--d:120ms">
+            <form class="form" id="joinForm" novalidate>
+              <div class="form__head">
+                <h3>Рапорт о приёме на службу</h3>
+                <p>Поля со звёздочкой обязательны. Данные сохраняются только в вашем браузере.</p>
+              </div>
+
+              <div class="form__grid">
+                <div class="field">
+                  <label for="fNickname">Игровой ник / позывной *</label>
+                  <input type="text" id="fNickname" name="nickname" placeholder="Например: Сокол_52" maxlength="28" autocomplete="off">
+                  <span class="field__error" data-error-for="fNickname"></span>
+                </div>
+
+                <div class="field">
+                  <label for="fContact">Discord или Telegram *</label>
+                  <input type="text" id="fContact" name="contact" placeholder="username или @nickname" maxlength="60" autocomplete="off">
+                  <span class="field__error" data-error-for="fContact"></span>
+                </div>
+
+                <div class="field">
+                  <label for="fAge">Возраст *</label>
+                  <input type="number" id="fAge" name="age" placeholder="16" min="16" max="70" inputmode="numeric">
+                  <span class="field__error" data-error-for="fAge"></span>
+                </div>
+
+                <div class="field">
+                  <label for="fDivision">Желаемое подразделение *</label>
+                  <select id="fDivision" name="division">
+                    <option value="">— выберите подразделение —</option>
+                  </select>
+                  <span class="field__error" data-error-for="fDivision"></span>
+                </div>
+
+                <div class="field">
+                  <label for="fExperience">Опыт в ролевых проектах *</label>
+                  <select id="fExperience" name="experience">
+                    <option value="">— выберите вариант —</option>
+                    <option value="Нет опыта">Нет опыта</option>
+                    <option value="Меньше года">Меньше года</option>
+                    <option value="1–3 года">1–3 года</option>
+                    <option value="Больше 3 лет">Больше 3 лет</option>
+                  </select>
+                  <span class="field__error" data-error-for="fExperience"></span>
+                </div>
+
+                <div class="field">
+                  <label for="fHours">Онлайн в день</label>
+                  <select id="fHours" name="hours">
+                    <option value="1–2 часа">1–2 часа</option>
+                    <option value="2–4 часа" selected>2–4 часа</option>
+                    <option value="4–6 часов">4–6 часов</option>
+                    <option value="6+ часов">6+ часов</option>
+                  </select>
+                  <span class="field__error" data-error-for="fHours"></span>
+                </div>
+
+                <div class="field field--full">
+                  <label for="fMotivation">Почему хотите служить в ТУ ФСБ? *</label>
+                  <textarea id="fMotivation" name="motivation" rows="4" maxlength="600" placeholder="Расскажите о себе, опыте и целях — минимум 20 символов"></textarea>
+                  <div class="field__hint"><span class="field__error" data-error-for="fMotivation"></span><span class="field__counter" id="motivationCounter">0 / 600</span></div>
+                </div>
+
+                <div class="field field--full">
+                  <label class="checkbox" for="fAgree">
+                    <input type="checkbox" id="fAgree" name="agree">
+                    <span class="checkbox__box"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                    <span>Я ознакомлен(а) с правилами проекта и уставом службы, согласен(на) на прохождение стажировки *</span>
+                  </label>
+                  <span class="field__error" data-error-for="fAgree"></span>
+                </div>
+              </div>
+
+              <div class="form__foot">
+                <button class="btn btn--gold" type="submit">Отправить рапорт <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+                <p class="form__note">Это ролевая заявка для проекта Live Russia. Она не отправляется в государственные органы.</p>
+              </div>
+            </form>
+
+            <div class="form-success" id="formSuccess" hidden>
+              <div class="form-success__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></div>
+              <h3>Рапорт принят!</h3>
+              <p class="form-success__text">Заявка <strong id="successId">—</strong> <span id="successStatusText">сохранена. Дежурный офицер свяжется с вами в Discord в течение 48 часов.</span></p>
+              <dl class="form-success__info">
+                <div><dt>Кандидат</dt><dd id="successName">—</dd></div>
+                <div><dt>Подразделение</dt><dd id="successDivision">—</dd></div>
+                <div><dt>Дата</dt><dd id="successDate">—</dd></div>
+              </dl>
+              <div class="form-success__actions">
+                <button class="btn btn--gold btn--sm" type="button" id="downloadReport"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Скачать рапорт</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="newApplication">Подать ещё одну</button>
+              </div>
+            </div>
+
+            <div class="my-apps" id="myApps" hidden>
+              <div class="my-apps__head">
+                <h4>Мои рапорты в этом браузере</h4>
+                <button class="link-btn link-btn--muted" type="button" id="clearApps">Очистить</button>
+              </div>
+              <ul class="my-apps__list" id="myAppsList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Контакты и FAQ -->
+    <section class="section" id="contacts">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Связь со службой</p>
+          <h2 class="section__title">Контакты и <span>вопросы</span></h2>
+        </div>
+
+        <div class="contacts-grid">
+          <a class="contact-card reveal" href="#join" data-noop>
+            <div class="contact-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></div>
+            <p class="contact-card__label">Discord</p>
+            <p class="contact-card__value">discord.gg/liverussia</p>
+            <p class="contact-card__hint">Основной канал набора и связи с руководством</p>
+          </a>
+          <a class="contact-card reveal" href="#join" style="--d:60ms" data-noop>
+            <div class="contact-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg></div>
+            <p class="contact-card__label">Форум проекта</p>
+            <p class="contact-card__value">forum.liverussia-rp.ru</p>
+            <p class="contact-card__hint">Заявления, жалобы и апелляции</p>
+          </a>
+          <a class="contact-card reveal" href="#join" style="--d:120ms" data-noop>
+            <div class="contact-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-server"></use></svg></div>
+            <p class="contact-card__label">Игровой сервер</p>
+            <p class="contact-card__value">play.liverussia.ru</p>
+            <p class="contact-card__hint">Раздел ТУ ФСБ в Discord — канал #фсб-связь</p>
+          </a>
+          <a class="contact-card reveal" href="#join" style="--d:180ms" data-noop>
+            <div class="contact-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg></div>
+            <p class="contact-card__label">Почта службы</p>
+            <p class="contact-card__value">fsb@liverussia-rp.ru</p>
+            <p class="contact-card__hint">Официальные обращения (RP)</p>
+          </a>
+        </div>
+
+        <div class="faq">
+          <h3 class="faq__title reveal">Частые вопросы</h3>
+          <div class="faq__list">
+            <details class="faq-item reveal">
+              <summary>С какого возраста можно вступить в службу?<span class="faq-item__icon"></span></summary>
+              <p>С 16 лет. Для отдельных подразделений — например, УСБ или ЦСН «А» — может потребоваться опыт службы в структурах проекта.</p>
+            </details>
+            <details class="faq-item reveal" style="--d:60ms">
+              <summary>Сколько рассматривается рапорт?<span class="faq-item__icon"></span></summary>
+              <p>Обычно до 48 часов. Если ответа нет, напишите дежурному офицеру в Discord — заявку найдут по номеру.</p>
+            </details>
+            <details class="faq-item reveal" style="--d:120ms">
+              <summary>Можно ли совмещать службу с работой или учёбой?<span class="faq-item__icon"></span></summary>
+              <p>Да. Служба в ФСБ имеет приоритет, но при нехватке онлайна возможен перевод в резерв без потери звания.</p>
+            </details>
+            <details class="faq-item reveal" style="--d:180ms">
+              <summary>Что происходит на собеседовании?<span class="faq-item__icon"></span></summary>
+              <p>Короткая беседа в голосовом канале: знание правил проекта, ситуационные вопросы и проверка адекватности. Волноваться не стоит — это формальность для большинства кандидатов.</p>
+            </details>
+            <details class="faq-item reveal" style="--d:240ms">
+              <summary>Можно ли перейти в другое подразделение?<span class="faq-item__icon"></span></summary>
+              <p>Да, через рапорт на имя директора. Перевод согласует руководитель вашего подразделения и начальник нового отдела.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a href="#top" class="brand" aria-label="ТУ ФСБ России по Нижегородской области — наверх">
+            <img src="assets/emblem.svg" alt="" class="brand__emblem" width="44" height="51">
+            <span class="brand__text">
+              <span class="brand__title">ТУ ФСБ</span>
+              <span class="brand__sub">по Нижегородской области</span>
+            </span>
+          </a>
+          <p>Территориальное управление Федеральной службы безопасности Российской Федерации по Нижегородской области — ролевой проект «Лайв Раша». Порядок, закон и безопасность — наша работа.</p>
+        </div>
+
+        <div class="footer__cols">
+          <div class="footer__col">
+            <h4>Служба</h4>
+            <a href="#about">О службе</a>
+            <a href="#divisions">Подразделения</a>
+            <a href="ranks.html">Звания и устав</a>
+            <a href="#academy">Академия ФСБ</a>
+            <a href="#laws">Законы</a>
+            <a href="#binds">Бинды</a>
+            <a href="#staff">Руководство</a>
+            <a href="#news">Новости</a>
+          </div>
+          <div class="footer__col">
+            <h4>Подразделения</h4>
+            <a href="#divisions" data-open-link="tu">Территориальный отдел</a>
+            <a href="#divisions" data-open-link="usb">УСБ</a>
+            <a href="#divisions" data-open-link="m">Управление «М»</a>
+            <a href="#divisions" data-open-link="su">СУ ФСБ</a>
+            <a href="#divisions" data-open-link="oru">ОРУ</a>
+            <a href="#divisions" data-open-link="a">ЦСН «А»</a>
+            <a href="#academy">Академия ФСБ</a>
+          </div>
+          <div class="footer__col">
+            <h4>Кандидатам</h4>
+            <a href="#join">Как вступить</a>
+            <a href="#join">Подать рапорт</a>
+            <a href="#exams">Видео-экзамены</a>
+            <a href="#exam">Экзамен (35 вопросов)</a>
+            <a href="trainer.html">Тренажёр (подготовка)</a>
+            <a href="ranks.html">Звания и устав</a>
+            <a href="#laws">Законы</a>
+            <a href="#binds">Бинды</a>
+            <a href="#contacts">Контакты</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer__disclaimer">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <p>Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia («Лайв Раша»). Он не является официальным сайтом ФСБ России или Территориального управления ФСБ России по Нижегородской области, не связан с государственными органами и не представляет их интересы. Все подразделения, позывные, контакты и новости — часть ролевой игры.</p>
+      </div>
+
+      <div class="footer__bottom">
+        <span>© 2026 ТУ ФСБ России по Нижегородской области · Live Russia RP. Все права вымышлены.</span>
+        <span><a href="#top">Наверх ↑</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно подразделения -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal__dialog" role="document">
+      <div class="modal__body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Уведомления -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/laws.js?v=6"></script>
+  <script src="js/binds-data.js?v=6"></script>
+  <script src="js/binds-page.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
+</body>
+</html>

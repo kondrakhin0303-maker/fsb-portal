@@ -1,0 +1,158 @@
+/* Стили страницы «Звания и устав» */
+
+.ranks-main { flex: 1; padding: 44px 0 76px; }
+.ranks-head { max-width: 900px; margin-bottom: 30px; }
+.ranks-head h1 {
+  margin: 10px 0 12px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: .015em;
+  text-transform: uppercase;
+}
+.ranks-head h1 span { color: var(--gold); }
+.ranks-head p { color: var(--muted); font-size: 1rem; line-height: 1.7; }
+
+.ranks-block { margin-top: 46px; }
+.ranks-block__head { margin-bottom: 20px; }
+.ranks-block__title {
+  margin-top: 8px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.1;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.ranks-block__title span { color: var(--gold); }
+
+.rank-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.rank-group {
+  padding: 22px;
+  background: linear-gradient(180deg, rgba(17, 29, 50, .82), rgba(9, 16, 28, .92));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.rank-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.rank-group__head h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.rank-group__num {
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.rank-item {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(126, 160, 214, .1);
+}
+.rank-item:first-of-type { border-top: 0; padding-top: 0; }
+.rank-item strong {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.02rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+.rank-item span { color: var(--muted); font-size: .84rem; line-height: 1.55; }
+
+.uniform-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.uniform-card {
+  padding: 22px;
+  background: rgba(13, 22, 38, .62);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.uniform-card h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.uniform-card p { color: var(--muted); font-size: .88rem; line-height: 1.65; }
+.uniform-card ul { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.uniform-card li { position: relative; padding-left: 15px; color: #c3cfdf; font-size: .85rem; line-height: 1.5; }
+.uniform-card li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: .58em;
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.charter-list { display: flex; flex-direction: column; gap: 10px; }
+.charter-item {
+  background: rgba(13, 22, 38, .55);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color .25s ease, background .25s ease;
+}
+.charter-item[open] { border-color: rgba(214, 179, 106, .35); background: rgba(17, 29, 50, .7); }
+.charter-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.12rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.charter-item summary::-webkit-details-marker { display: none; }
+.charter-item summary .faq-item__icon { flex-shrink: 0; }
+.charter-item[open] summary .faq-item__icon { transform: rotate(45deg); }
+.charter-item__body { padding: 0 18px 18px; }
+.charter-item__body p { color: var(--muted); font-size: .9rem; line-height: 1.7; margin-bottom: 10px; }
+.charter-item__body p:last-child { margin-bottom: 0; }
+.charter-item__body b { color: #d8e2ef; font-weight: 600; }
+
+.ranks-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+@media (max-width: 1000px) {
+  .rank-groups, .uniform-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .ranks-main { padding: 30px 0 56px; }
+  .rank-group, .uniform-card { padding: 18px 16px; }
+  .charter-item summary { padding: 14px 14px; font-size: 1rem; }
+  .charter-item__body { padding: 0 14px 14px; }
+  .ranks-actions .btn { flex: 1 1 auto; justify-content: center; }
+}

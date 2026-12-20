@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Экзамен Академии ФСБ · 35 вопросов — ТУ ФСБ России по Нижегородской области</title>
+  <meta name="description" content="Экзамен Академии ФСБ ТУ ФСБ России по Нижегородской области: 35 вопросов, 20 минут, проходной балл 30 из 35. Проверка ответов на сервере, защита от списывания.">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/exam.css?v=6">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body class="exam-page">
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></symbol>
+  </svg>
+
+  <header class="exam-header">
+    <div class="container exam-header__inner">
+      <a href="index.html" class="brand" aria-label="ТУ ФСБ России по Нижегородской области — на главную">
+        <img src="assets/emblem.svg" alt="" class="brand__emblem" width="44" height="51">
+        <span class="brand__text">
+          <span class="brand__title">ТУ ФСБ</span>
+          <span class="brand__sub">по Нижегородской области</span>
+        </span>
+      </a>
+      <a href="index.html" class="btn btn--ghost btn--sm">← На главную</a>
+    </div>
+  </header>
+
+  <main class="exam-main">
+    <div class="container">
+      <div class="exam-head">
+        <p class="eyebrow">Аттестация · теория</p>
+        <h1 class="exam-head__title">Экзамен Академии ФСБ: <span>35 вопросов</span></h1>
+        <p class="exam-head__lead">Итоговый тест по законам Live Russia. Проходной балл — 30 из 35, время — 20 минут. Вопросы и варианты ответов перемешиваются на сервере, правильные ответы в браузер не передаются.</p>
+      </div>
+
+      <div class="exam-shell">
+        <aside class="exam-side">
+          <h2>Правила экзамена</h2>
+          <ul class="checks">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>35 вопросов, один правильный вариант, 1 балл за ответ</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>20 минут; когда время выйдет, ответы отправятся автоматически</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>К предыдущему вопросу вернуться нельзя</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Экзамен идёт в полноэкранном режиме; переключение вкладки, потеря фокуса окна и выход из полного экрана фиксируются</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Копирование, вставка, контекстное меню и инструменты разработчика заблокированы</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span><b>3 нарушения — экзамен аннулируется</b></span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> <span>Вместо почты — <b>ВК ID</b> и <b>игровой ник (позывной)</b>; ФИО не требуются</span></li>
+          </ul>
+          <p class="exam-side__note" id="examModeNote">Проверка выполняется на сервере: правильные ответы и пояснения приходят только после завершения экзамена. Результат сохраняется в <code>fbs-live-russia-data\exam_results.json</code> и доступен офицеру академии.</p>
+          <p class="exam-side__note" id="serverStatus">Проверка сервера…</p>
+          <p class="exam-side__note"><a class="link-btn" href="trainer.html">Сначала потренироваться в тренажёре →</a></p>
+        </aside>
+
+        <section class="quiz" id="quiz" aria-live="polite">
+          <div class="quiz__screen" id="quizStart">
+            <p class="quiz__eyebrow">Перед началом</p>
+            <h2 class="quiz__title">Данные кандидата</h2>
+            <p class="quiz__text">Укажите ВК ID и игровой ник (позывной) — они попадут в протокол экзамена. Электронная почта и ФИО не требуются.</p>
+            <div class="quiz__fields">
+              <div class="field">
+                <label for="examVk">ВК ID *</label>
+                <input type="text" id="examVk" placeholder="vk.com/id123456 или @nickname" maxlength="80" autocomplete="off">
+                <span class="field__error" data-error-for="examVk"></span>
+              </div>
+              <div class="field">
+                <label for="examNick">Игровой ник (позывной) *</label>
+                <input type="text" id="examNick" placeholder="Сокол_52" maxlength="28" autocomplete="off">
+                <span class="field__error" data-error-for="examNick"></span>
+              </div>
+            </div>
+            <ul class="quiz__rules">
+              <li>35 вопросов · один правильный вариант · 1 балл за ответ</li>
+              <li>20 минут · проходной балл 30 из 35</li>
+              <li>Полноэкранный режим · без возврата к прошлым вопросам · 3 нарушения — аннулирование</li>
+            </ul>
+            <button class="btn btn--gold" type="button" id="quizBegin">Начать экзамен <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            <p class="quiz__server-error" id="quizServerError" hidden></p>
+          </div>
+
+          <div class="quiz__screen" id="quizPlay" hidden>
+            <div class="quiz__top">
+              <span class="quiz__counter" id="quizCounter">Вопрос 1 из 35</span>
+              <span class="quiz__timer" id="quizTimer" title="Оставшееся время">20:00</span>
+            </div>
+            <div class="quiz__bar"><span id="quizBarFill"></span></div>
+            <p class="quiz__eyebrow" id="quizTopic">Вопрос 1 · 1 балл</p>
+            <h2 class="quiz__question" id="quizQuestion"></h2>
+            <div class="quiz__options" id="quizOptions" role="radiogroup" aria-labelledby="quizQuestion"></div>
+            <p class="quiz__error" id="quizError" hidden>Выберите один вариант ответа, чтобы продолжить.</p>
+            <div class="quiz__nav">
+              <span class="quiz__hint">К предыдущим вопросам вернуться нельзя</span>
+              <button class="btn btn--gold btn--sm" type="button" id="quizNext">Далее →</button>
+            </div>
+          </div>
+
+          <div class="quiz__screen" id="quizResult" hidden></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="exam-warning" id="examWarning" hidden role="alertdialog" aria-modal="true" aria-labelledby="examWarningTitle">
+    <div class="exam-warning__box">
+      <p class="quiz__eyebrow">Нарушение правил</p>
+      <h2 id="examWarningTitle">Внимание!</h2>
+      <p id="examWarningText"></p>
+      <p class="exam-warning__count" id="examWarningCount"></p>
+      <button class="btn btn--gold" type="button" id="examWarningOk">Продолжить экзамен</button>
+    </div>
+  </div>
+
+  <footer class="exam-footer">
+    <div class="container">
+      <p>Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia («Лайв Раша»). Не является официальным сайтом ФСБ России или Территориального управления ФСБ России по Нижегородской области.</p>
+      <p><a href="index.html">← Вернуться на главную</a></p>
+    </div>
+  </footer>
+
+  <script src="js/exam-bank-static.js?v=6"></script>
+  <script src="js/exam-page.js?v=6"></script>
+</body>
+</html>
