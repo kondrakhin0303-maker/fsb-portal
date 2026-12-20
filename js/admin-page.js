@@ -369,7 +369,7 @@
     var roles = state.roles;
     var tags = state.permissionTags;
     els.tableWrap.innerHTML = '<table class="admin-table admin-users-table"><thead><tr>' +
-      '<th>Пользователь</th><th>Регистрация</th><th>Должность</th><th>Теги разрешений</th><th>Сохранить</th>' +
+      '<th>Пользователь</th><th>Регистрация</th><th>Пароль</th><th>Должность</th><th>Теги разрешений</th><th>Сохранить</th>' +
       '</tr></thead><tbody>' + list.map(function (u) {
         var uname = u.username;
         var roleId = u.role || 'citizen';
@@ -377,6 +377,8 @@
         return '<tr data-user-row="' + escapeHtml(uname) + '">' +
           '<td><strong>' + escapeHtml(uname) + '</strong><div class="muted">' + escapeHtml(u.email || '—') + '</div></td>' +
           '<td class="muted">' + escapeHtml(formatDate(u.created)) + '</td>' +
+          '<td><div class="admin-pass" data-pass-view="' + escapeHtml(uname) + '">' + (u.password ? escapeHtml(u.password) : '<span class="muted">не сохранён</span>') + '</div>' +
+            '<input type="text" class="admin-pass-input" data-pass-input="' + escapeHtml(uname) + '" placeholder="Новый пароль" maxlength="72" autocomplete="off"></td>' +
           '<td><select class="admin-select" data-role-select="' + escapeHtml(uname) + '">' +
             roles.map(function (r) {
               return '<option value="' + escapeHtml(r.id) + '"' + (r.id === roleId ? ' selected' : '') + '>' + escapeHtml(r.name) + '</option>';
@@ -412,14 +414,21 @@
     if (!row) return;
     var sel = row.querySelector('[data-role-select]');
     var tags = $$('input[type="checkbox"]', row).filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.value; });
+    var passInput = row.querySelector('[data-pass-input]');
+    var newPass = passInput ? passInput.value.trim() : '';
     var resEl = row.querySelector('[data-user-result]');
     if (resEl) { resEl.textContent = ''; resEl.className = 'admin-user-result'; }
     btn.disabled = true;
-    api('/api/admin/user-update', { method: 'POST', body: { username: uname, role: sel.value, tags: tags } }).then(function (res) {
+    var body = { username: uname, role: sel.value, tags: tags };
+    if (newPass) body.password = newPass;
+    api('/api/admin/user-update', { method: 'POST', body: body }).then(function (res) {
       btn.disabled = false;
       state.users = state.users.map(function (u) { return u.username.toLowerCase() === uname.toLowerCase() ? res.user : u; });
-      if (resEl) { resEl.textContent = 'Сохранено: ' + res.user.roleName + (res.user.tags.length ? ' · ' + res.user.tags.join(', ') : ''); resEl.className = 'admin-user-result is-ok'; }
-      setNote('Должность и теги пользователя ' + res.user.username + ' сохранены.');
+      var passView = row.querySelector('[data-pass-view]');
+      if (passView) passView.textContent = res.user.password || 'не сохранён';
+      if (passInput) passInput.value = '';
+      if (resEl) { resEl.textContent = 'Сохранено: ' + res.user.roleName + (res.user.tags.length ? ' · ' + res.user.tags.join(', ') : '') + (newPass ? ' · пароль обновлён' : ''); resEl.className = 'admin-user-result is-ok'; }
+      setNote('Данные пользователя ' + res.user.username + ' сохранены.');
       renderStats();
     }).catch(function (err) {
       btn.disabled = false;
@@ -520,9 +529,9 @@
       });
     } else {
       filename = 'users-roles.csv';
-      rows.push(['Имя пользователя', 'E-mail', 'Дата регистрации', 'Должность', 'Теги разрешений']);
+      rows.push(['Имя пользователя', 'E-mail', 'Пароль', 'Дата регистрации', 'Должность', 'Теги разрешений']);
       filteredUsers().forEach(function (u) {
-        rows.push([u.username, u.email, formatDate(u.created), u.roleName || 'Гражданин', (u.tags || []).join(', ')]);
+        rows.push([u.username, u.email, u.password || '', formatDate(u.created), u.roleName || 'Гражданин', (u.tags || []).join(', ')]);
       });
     }
     var csv = '\ufeff' + rows.map(function (row) { return row.map(csvCell).join(';'); }).join('\r\n');
