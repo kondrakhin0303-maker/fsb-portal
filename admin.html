@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Панель офицера — ТУ ФСБ России по Нижегородской области</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/exam.css?v=19">
+  <link rel="stylesheet" href="css/admin.css?v=19">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body class="exam-page">
+
+  <header class="exam-header">
+    <div class="container exam-header__inner">
+      <a href="index.html" class="brand" aria-label="ТУ ФСБ России по Нижегородской области — на главную">
+        <img src="assets/emblem.svg" alt="" class="brand__emblem" width="44" height="51">
+        <span class="brand__text">
+          <span class="brand__title">ТУ ФСБ</span>
+          <span class="brand__sub">по Нижегородской области</span>
+        </span>
+      </a>
+      <div class="auth-header__side">
+        <div class="auth-nav" id="authNav"></div>
+        <a href="index.html" class="btn btn--ghost btn--sm">← На главную</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+      <div class="admin-head">
+        <p class="eyebrow">Служебный доступ</p>
+        <h1>Панель <span>офицера</span></h1>
+        <p>Результаты экзамена, заявления кандидатов, должности и теги разрешений. Доступ выдаётся по учётной записи: нужен тег <code>admin.access</code>, а для управления должностями — <code>users.manage</code>.</p>
+      </div>
+
+      <section id="adminGate" class="admin-gate" hidden></section>
+
+      <section id="adminDash" hidden>
+        <div class="admin-who" id="adminWho" hidden></div>
+
+        <div class="admin-stats" id="adminStats"></div>
+
+        <div class="admin-toolbar">
+          <div class="admin-tabs" role="tablist">
+            <button class="admin-tab is-active" type="button" data-admin-tab="results">Результаты экзамена</button>
+            <button class="admin-tab" type="button" data-admin-tab="applications">Заявления кандидатов</button>
+            <button class="admin-tab" type="button" data-admin-tab="users" id="adminUsersTab" hidden>Пользователи и должности</button>
+          </div>
+          <div class="admin-tools">
+            <input type="search" id="adminSearch" placeholder="Поиск: ник, ВК ID, номер…" autocomplete="off">
+            <select id="adminFilter" aria-label="Фильтр"></select>
+            <button class="btn btn--ghost btn--sm" type="button" id="adminRefresh">Обновить</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="adminExport">Экспорт CSV</button>
+          </div>
+        </div>
+
+        <div class="admin-panel">
+          <div class="admin-table-wrap" id="adminTableWrap"></div>
+        </div>
+        <p class="admin-note" id="adminNote">Данные обновляются с сервера. Решения и должности сохраняются в файлах <code>exam_results.json</code>, <code>applications.json</code> и <code>users.json</code> в папке <code>fbs-live-russia-data</code>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="exam-footer">
+    <div class="container">
+      <p>Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia («Лайв Раша»). Не является официальным сайтом ФСБ России или Территориального управления ФСБ России по Нижегородской области.</p>
+      <p><a href="index.html">← Вернуться на главную</a></p>
+    </div>
+  </footer>
+
+  <script src="js/auth.js?v=19"></script>
+  <script src="js/admin-page.js?v=19"></script>
+</body>
+</html>
