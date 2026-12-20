@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Теория · Конспекты лекций Академии ФСБ — ТУ ФСБ России по Нижегородской области</title>
+  <meta name="description" content="Теория Академии ФСБ: 12 тем конспектов лекций по ФЗ «О ФСБ», ОРД, государственной тайне, КТО, зонам безопасности и аттестации. Подготовка к экзамену и тренажёру.">
+  <meta name="theme-color" content="#070b12">
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/exam.css?v=17">
+  <link rel="stylesheet" href="css/theory.css?v=17">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body class="exam-page theory-page">
+
+  <header class="exam-header">
+    <div class="container exam-header__inner">
+      <a href="index.html" class="brand" aria-label="ТУ ФСБ России по Нижегородской области — на главную">
+        <img src="assets/emblem.svg" alt="" class="brand__emblem" width="44" height="51">
+        <span class="brand__text">
+          <span class="brand__title">ТУ ФСБ</span>
+          <span class="brand__sub">по Нижегородской области</span>
+        </span>
+      </a>
+      <div class="auth-nav" id="authNav"></div>
+      <a href="index.html" class="btn btn--ghost btn--sm">← На главную</a>
+    </div>
+  </header>
+
+  <main class="exam-main theory-main">
+    <div class="container">
+      <div class="exam-head">
+        <p class="eyebrow">Академия ФСБ · Учебный курс</p>
+        <h1 class="exam-head__title">Теория: <span>конспекты лекций</span></h1>
+        <p class="exam-head__lead">12 тем по курсу Академии ФСБ: правовые основы, служба и полномочия, оперативная работа и государственная тайна, безопасность и аттестация. Каждая тема — краткий конспект, правовая основа, главное для запоминания и вопросы для самопроверки.</p>
+
+        <div class="theory-progress">
+          <div class="theory-progress__bar"><span id="theoryProgressBar"></span></div>
+          <span class="theory-progress__text" id="theoryProgressText">Изучено 0 из 12 тем</span>
+        </div>
+
+        <div class="theory-actions">
+          <a class="btn btn--gold btn--sm" href="trainer.html">Тренажёр: 35 вопросов →</a>
+          <a class="btn btn--ghost btn--sm" href="exam.html">Экзамен</a>
+          <a class="btn btn--ghost btn--sm" href="index.html#laws">Законы</a>
+          <a class="btn btn--ghost btn--sm" href="index.html#academy">Академия</a>
+        </div>
+      </div>
+
+      <div class="theory-chips" id="theoryChips"></div>
+
+      <div class="theory-layout">
+        <aside class="theory-side">
+          <label class="search-box theory-search" for="theorySearch">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input type="search" id="theorySearch" placeholder="Поиск по темам: задержание, гостайна, КТО…" autocomplete="off">
+          </label>
+          <div class="theory-list" id="theoryList"></div>
+        </aside>
+        <section class="theory-viewer" id="theoryViewer" aria-live="polite"></section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="exam-footer">
+    <div class="container">
+      <p>Сайт является вымышленным игровым ресурсом ролевого проекта Live Russia («Лайв Раша»). Не является официальным сайтом ФСБ России или Территориального управления ФСБ России по Нижегородской области.</p>
+      <p><a href="index.html">← Вернуться на главную</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <script src="js/auth.js?v=17"></script>
+  <script src="js/theory-data.js?v=17"></script>
+  <script src="js/theory-page.js?v=17"></script>
+</body>
+</html>

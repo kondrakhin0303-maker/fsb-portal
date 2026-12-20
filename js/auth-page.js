@@ -186,4 +186,18 @@
       showMsg('Восстановление пароля как на форуме Live Russia: обратитесь к офицеру академии в Discord или создайте новый аккаунт.', 'info');
     });
   });
+
+  /* Показать / скрыть пароль (глаз) */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-toggle-pass]');
+    if (!btn) return;
+    var input = document.getElementById(btn.getAttribute('data-toggle-pass'));
+    if (!input) return;
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.classList.toggle('is-on', show);
+    var label = show ? 'Скрыть пароль' : 'Показать пароль';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  });
 })();

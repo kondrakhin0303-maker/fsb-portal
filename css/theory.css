@@ -1,0 +1,291 @@
+/* ==========================================================================
+   Страница «Теория» — конспекты лекций Академии ФСБ
+   ========================================================================== */
+.theory-main { padding-bottom: 72px; }
+.theory-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+.theory-progress__bar {
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.theory-progress__bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-2));
+  transition: width .35s ease;
+}
+.theory-progress__text {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.theory-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.theory-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 16px; }
+.theory-chips .chip { display: inline-flex; align-items: center; gap: 7px; }
+.theory-chip__dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.theory-chip__count {
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  opacity: .75;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, .18);
+}
+.theory-chips .chip.is-active .theory-chip__count { background: rgba(0, 0, 0, .16); }
+
+.theory-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.theory-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: sticky;
+  top: 84px;
+  min-width: 0;
+}
+.theory-search { flex: none; min-width: 0; width: 100%; }
+.theory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.theory-item {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(13, 22, 38, .55);
+  color: var(--text);
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.theory-item:hover { border-color: var(--line-strong); transform: translateX(2px); }
+.theory-item.is-active {
+  border-color: rgba(214, 179, 106, .55);
+  background: linear-gradient(140deg, rgba(214, 179, 106, .12), rgba(13, 22, 38, .78));
+}
+.theory-item__num {
+  width: 38px; height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid rgba(214, 179, 106, .3);
+  background: rgba(214, 179, 106, .06);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: .92rem;
+}
+.theory-item__body strong { display: block; font-size: .86rem; font-weight: 600; line-height: 1.3; }
+.theory-item__body span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: .58rem;
+  letter-spacing: .05em;
+  color: var(--dim);
+  line-height: 1.35;
+}
+.theory-item.is-done .theory-item__body strong { color: #b9c6d9; }
+.theory-item__done {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: rgba(79, 209, 139, .16);
+  border: 1px solid rgba(79, 209, 139, .45);
+  color: #6ee7a8;
+  font-size: .74rem;
+  font-weight: 700;
+}
+.theory-empty { color: var(--muted); font-size: .86rem; padding: 14px; }
+
+.theory-viewer {
+  padding: 26px;
+  background: linear-gradient(180deg, rgba(17, 29, 50, .82), rgba(9, 16, 28, .92));
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  min-width: 0;
+}
+.theory-topic__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.theory-topic__eyebrow {
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  color: var(--gold);
+}
+.theory-topic h2 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.6rem;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+.theory-topic__meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.theory-topic__meta span {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .03);
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: .04em;
+  color: #b9c6d9;
+  white-space: nowrap;
+}
+.theory-topic__lead {
+  margin: 0 0 18px;
+  padding-left: 14px;
+  border-left: 3px solid var(--gold);
+  color: #c3cfdf;
+  font-size: .96rem;
+  line-height: 1.65;
+}
+.theory-block { margin-bottom: 18px; }
+.theory-block h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.12rem;
+  letter-spacing: .02em;
+  margin-bottom: 8px;
+  color: var(--gold-2);
+}
+.theory-block p { color: var(--muted); font-size: .93rem; line-height: 1.72; margin-bottom: 9px; }
+.theory-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 6px 0 18px; }
+.theory-box {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(6, 11, 20, .45);
+}
+.theory-box h4, .theory-ticket h4 {
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.theory-articles li, .theory-remember li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 8px;
+  color: #c3cfdf;
+  font-size: .86rem;
+  line-height: 1.55;
+}
+.theory-articles li:last-child, .theory-remember li:last-child { margin-bottom: 0; }
+.theory-articles li::before, .theory-remember li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: .58em;
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.theory-box--remember { border-color: rgba(214, 179, 106, .35); background: rgba(214, 179, 106, .06); }
+.theory-box--remember li::before { background: var(--gold-2); }
+.theory-ticket {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(6, 11, 20, .45);
+  margin-bottom: 18px;
+}
+.theory-ticket details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(6, 11, 20, .45);
+  margin-bottom: 8px;
+}
+.theory-ticket details:last-child { margin-bottom: 0; }
+.theory-ticket details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+  list-style: none;
+}
+.theory-ticket details summary::-webkit-details-marker { display: none; }
+.theory-ticket details summary::after { content: '+'; flex-shrink: 0; font-family: var(--font-mono); font-size: 1rem; color: var(--gold); }
+.theory-ticket details[open] summary::after { content: '–'; }
+.theory-ticket details p { padding: 0 12px 11px; margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+.theory-topic__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.theory-topic__actions .btn.is-done { background: none; border: 1px solid rgba(79, 209, 139, .5); color: #6ee7a8; }
+.theory-nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.theory-nav__btn {
+  max-width: 48%;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(13, 22, 38, .55);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: .82rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.theory-nav__btn:hover { color: var(--text); border-color: var(--line-strong); }
+.theory-nav__btn--next { text-align: right; margin-left: auto; }
+
+@media (max-width: 1020px) {
+  .theory-layout { grid-template-columns: minmax(0, 1fr); }
+  .theory-side { position: static; min-width: 0; }
+  .theory-list { max-height: none; flex-direction: row; overflow-x: auto; padding-bottom: 6px; max-width: 100%; min-width: 0; }
+  .theory-item { flex: 0 0 270px; width: 270px; }
+}
+@media (max-width: 720px) {
+  .theory-viewer { padding: 18px 16px; border-radius: 16px; }
+  .theory-topic h2 { font-size: 1.25rem; }
+  .theory-cols { grid-template-columns: 1fr; }
+  .theory-progress { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .theory-progress__bar { width: 100%; flex: none; }
+  .theory-nav { flex-direction: column; }
+  .theory-nav__btn { max-width: none; width: 100%; text-align: left; }
+  .theory-nav__btn--next { text-align: left; }
+}

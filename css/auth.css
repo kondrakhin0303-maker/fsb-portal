@@ -61,7 +61,8 @@
 .auth-field label { font-size: .84rem; font-weight: 600; color: #c9d5e6; }
 .auth-field input[type="text"],
 .auth-field input[type="email"],
-.auth-field input[type="password"] {
+.auth-field input[type="password"],
+.auth-field .auth-pass-wrap input {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--line);
@@ -76,6 +77,27 @@
 .auth-field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(214, 179, 106, .14); }
 .auth-field input::placeholder { color: var(--dim); }
 .auth-field.is-invalid input { border-color: rgba(224, 106, 106, .75); }
+.auth-pass-wrap { position: relative; }
+.auth-pass-wrap input { width: 100%; padding-right: 46px; }
+.auth-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+}
+.auth-eye:hover { color: var(--gold-2); background: rgba(255, 255, 255, .05); }
+.auth-eye.is-on { color: var(--gold-2); }
+.auth-eye svg { width: 20px; height: 20px; }
 .auth-field__error { color: #ff9a9a; font-size: .78rem; line-height: 1.4; }
 .auth-field__error:empty { display: none; }
 .auth-field__hint { color: var(--dim); font-size: .76rem; line-height: 1.4; }
