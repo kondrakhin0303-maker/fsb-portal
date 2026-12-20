@@ -148,7 +148,7 @@
         '<pre class="bind-code"><code>' + escapeHtml(it.text) + '</code></pre>' +
         (it.basis ? '<p class="bind-card__basis">' + escapeHtml(it.basis) + '</p>' : '') +
         '<div class="bind-card__foot">' +
-          '<span class="bind-card__note">Вставьте строки в биндер и замените [подсказки]</span>' +
+          '<span class="bind-card__note">Вставьте в биндер: «;» разделяет строки. Замените [подсказки]</span>' +
           '<button class="bind-card__copy" type="button" data-copy-idx="' + idx + '"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Скопировать</span></button>' +
         '</div>' +
       '</article>';
@@ -200,15 +200,9 @@
   if (dlBtn) {
     dlBtn.addEventListener('click', function () {
       var list = filtered();
-      var lines = ['ТУ ФСБ России по Нижегородской области · Live Russia — бинды', 'Подразделение: ' + state.div + (state.sec ? ' · раздел: ' + state.sec : ''), '='.repeat(50), ''];
-      list.forEach(function (it) {
-        lines.push('[' + it.div + ' · ' + it.sec + '] ' + it.name);
-        lines.push(it.text);
-        if (it.basis) lines.push('# ' + it.basis);
-        lines.push('');
-      });
-      lines.push('ФСБ — секретная организация: используются только позывные. Команды рации и чата могут отличаться на сервере.');
-      var fname = 'bindy-' + (state.div === 'Все' ? 'fsb' : state.div.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-')) + '.txt';
+      // как в портале МВД: один бинд — одна строка (шаги через «;»), без заголовков
+      var lines = list.map(function (it) { return it.text; });
+      var fname = 'Бинды_' + (state.div === 'Все' ? 'Все' : state.div) + '.txt';
       downloadText(fname, lines.join('\r\n'));
       showToast('Скачано биндов: ' + list.length);
     });
@@ -243,9 +237,11 @@
     out.push('}');
     out.push('');
     sample.forEach(function (it, i) {
+      // бинд хранится одной строкой, шаги разделены «;» — отправляем по очереди
+      var steps = it.text.split(';').map(function (l) { return l.replace(/^\s+|\s+$/g, ''); }).filter(function (l) { return l.length > 0; });
       out.push('; ' + it.div + ' · ' + it.sec + ' — ' + it.name);
       out.push(ahkHotkey(i) + '::');
-      out.push('SendBind(' + it.text.split('\n').map(function (l) { return '"' + l.replace(/"/g, '""') + '"'; }).join('\n    , ') + ')');
+      out.push('SendBind(' + steps.map(function (l) { return '"' + l.replace(/"/g, '""') + '"'; }).join('\n    , ') + ')');
       out.push('return');
       out.push('');
     });
