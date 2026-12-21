@@ -15,10 +15,11 @@
     allowed: false,
     static: false,
     user: null,
-    data: { results: [], applications: [], stats: {} },
+    data: { results: [], applications: [], leaders: [], stats: {} },
     users: [],
     roles: [],
-    permissionTags: []
+    permissionTags: [],
+    shotCache: {}
   };
 
   var els = {
@@ -32,7 +33,10 @@
     note: $('#adminNote'),
     refresh: $('#adminRefresh'),
     exportBtn: $('#adminExport'),
-    usersTab: $('#adminUsersTab')
+    usersTab: $('#adminUsersTab'),
+    lightbox: $('#adminLightbox'),
+    lightboxImg: $('#adminLightboxImg'),
+    lightboxClose: $('#adminLightboxClose')
   };
 
   function escapeHtml(str) {
@@ -205,9 +209,11 @@
       var cloud = window.FSBCloud || null;
       var pApps = cloud ? cloud.read('apps') : Promise.resolve(null);
       var pExams = cloud ? cloud.read('exams') : Promise.resolve(null);
-      Promise.all([pApps, pExams]).then(function (res) {
+      var pLeaders = cloud ? cloud.read('leaders') : Promise.resolve(null);
+      Promise.all([pApps, pExams, pLeaders]).then(function (res) {
         var cApps = (res[0] && Array.isArray(res[0].items)) ? res[0].items : [];
         var cExams = (res[1] && Array.isArray(res[1].items)) ? res[1].items : [];
+        var cLeaders = (res[2] && Array.isArray(res[2].items)) ? res[2].items : [];
         var results = mergeById(lsRead('fbs_exam_results', []), cExams);
         var decisions = lsRead('fbs_admin_result_decisions', {});
         results = results.map(function (r) {
@@ -220,7 +226,13 @@
           if (x && statuses && statuses[x.id]) x.status = statuses[x.id];
           return x;
         });
-        state.data = { results: results, applications: apps, stats: {} };
+        var leaders = mergeById(lsRead('fbs_leader_applications', []), cLeaders);
+        var leaderStatuses = lsRead('fbs_admin_leader_status', {});
+        leaders = leaders.map(function (x) {
+          if (x && leaderStatuses && leaderStatuses[x.id]) x.status = leaderStatuses[x.id];
+          return x;
+        });
+        state.data = { results: results, applications: apps, leaders: leaders, stats: {} };
         recomputeStats();
         renderAll();
         if (!silent) setNote('Публичная версия: общая база (облако) + этот браузер.');
@@ -231,6 +243,7 @@
       state.data = {
         results: Array.isArray(res.results) ? res.results : [],
         applications: Array.isArray(res.applications) ? res.applications : [],
+        leaders: Array.isArray(res.leaders) ? res.leaders : [],
         stats: res.stats || {}
       };
       renderAll();
@@ -272,7 +285,8 @@
       { label: 'Незачётов', value: s.failed || 0, cls: 'admin-stat--fail' },
       { label: 'Аннулировано', value: s.cancelled || 0, cls: 'admin-stat--cancel' },
       { label: 'Допущено к практике', value: s.admitted || 0, cls: 'admin-stat--admit' },
-      { label: 'Заявлений (новых)', value: (s.applications || 0) + ' (' + (s.newApplications || 0) + ')', cls: '' }
+      { label: 'Заявлений (новых)', value: (s.applications || 0) + ' (' + (s.newApplications || 0) + ')', cls: '' },
+      { label: 'Лидеры МВД (новых)', value: (s.leaders || 0) + ' (' + (s.newLeaders || 0) + ')', cls: '' }
     ];
     if (state.users.length && hasTag('users.manage')) {
       items.push({ label: 'Пользователей', value: state.users.length, cls: '' });
@@ -301,6 +315,13 @@
         ['accepted', 'Принятые'],
         ['rejected', 'Отклонённые']
       ];
+    } else if (state.tab === 'leaders') {
+      options = [
+        ['all', 'Все заявления'],
+        ['new', 'Новые'],
+        ['accepted', 'Одобренные'],
+        ['rejected', 'Отклонённые']
+      ];
     } else {
       options = [['all', 'Все должности']];
       state.roles.forEach(function (r) { options.push([r.id, r.name]); });
@@ -322,6 +343,19 @@
     if (st === 'accepted') return { cls: 'admin-badge--pass', text: 'Принят' };
     if (st === 'rejected') return { cls: 'admin-badge--fail', text: 'Отклонён' };
     return { cls: 'admin-badge--new', text: 'Новый' };
+  }
+
+  function leaderStatus(a) {
+    var st = a.status || 'new';
+    if (st === 'accepted') return { cls: 'admin-badge--pass', text: 'Одобрено' };
+    if (st === 'rejected') return { cls: 'admin-badge--fail', text: 'Отклонено' };
+    return { cls: 'admin-badge--new', text: 'Новое' };
+  }
+
+  function blobUrl(key) {
+    if (!key) return '';
+    if (window.FSBCloud && window.FSBCloud.blobUrl) return window.FSBCloud.blobUrl(key);
+    return 'https://kvdb.io/7U8ZbF4VN7m9yXksqCCnNV/' + key;
   }
 
   function filteredResults() {
@@ -346,6 +380,16 @@
     });
   }
 
+  function filteredLeaders() {
+    var q = state.search.trim().toLowerCase();
+    return state.data.leaders.slice().reverse().filter(function (a) {
+      var st = a.status || 'new';
+      if (state.filter !== 'all' && st !== state.filter) return false;
+      if (!q) return true;
+      return [a.id, a.date, a.name, a.nickname, a.about, a.improvements, a.rulesAck, a.leaderExperience, a.leaderExperienceText, a.online, a.vk].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
   function filteredUsers() {
     var q = state.search.trim().toLowerCase();
     return state.users.filter(function (u) {
@@ -355,9 +399,110 @@
     });
   }
 
+  /* ------------------------- заявления на лидерский пост МВД ------------------------- */
+  function loadShot(key) {
+    if (!key) return Promise.resolve(null);
+    if (state.shotCache[key]) return state.shotCache[key];
+    var req = (window.FSBCloud && window.FSBCloud.getBlob)
+      ? window.FSBCloud.getBlob(key)
+      : Promise.resolve(null);
+    var p = req.then(function (txt) {
+      return (txt && /^data:image\//.test(txt)) ? txt : null;
+    }, function () { return null; });
+    state.shotCache[key] = p;
+    return p;
+  }
+
+  function hydrateLeaderShots() {
+    $$('.admin-leader__shot', els.tableWrap).forEach(function (box) {
+      var key = box.getAttribute('data-shot-key');
+      if (!key) {
+        box.innerHTML = '<span class="muted">Скриншот не указан</span>';
+        return;
+      }
+      loadShot(key).then(function (url) {
+        if (!box.isConnected) return;
+        if (!url) {
+          delete state.shotCache[key];
+          box.innerHTML = '<span class="muted">Скриншот недоступен — проверьте соединение и нажмите «Обновить».</span>';
+          return;
+        }
+        var img = document.createElement('img');
+        img.src = url;
+        img.alt = box.getAttribute('data-shot-title') || 'Скриншот из заявления';
+        img.title = 'Нажмите, чтобы открыть в полном размере';
+        box.innerHTML = '';
+        box.appendChild(img);
+      });
+    });
+  }
+
+  function renderLeaders() {
+    var list = filteredLeaders();
+    if (!list.length) {
+      els.tableWrap.innerHTML = '<div class="admin-empty">Заявлений на лидерский пост МВД пока нет' + (state.search || state.filter !== 'all' ? ' по выбранному фильтру' : '') + '.</div>';
+      return;
+    }
+    els.tableWrap.innerHTML = '<div class="admin-leaders">' + list.map(function (a) {
+      var st = leaderStatus(a);
+      var s = a.status || 'new';
+      var expHtml = escapeHtml(a.leaderExperience || 'Нет') +
+        (a.leaderExperienceText ? '<span class="admin-leader__exp-text">' + escapeHtml(a.leaderExperienceText) + '</span>' : '');
+      return '<article class="admin-leader" data-leader-card="' + escapeHtml(a.id) + '">' +
+        '<header class="admin-leader__head">' +
+          '<div class="admin-leader__top">' +
+            '<span class="admin-badge ' + st.cls + '">' + st.text + '</span>' +
+            '<span class="admin-leader__id mono">' + escapeHtml(a.id) + '</span>' +
+            '<span class="muted">' + escapeHtml(formatDate(a.date)) + '</span>' +
+          '</div>' +
+          '<div class="admin-actions">' +
+            '<button class="admin-btn admin-btn--pass' + (s === 'accepted' ? ' is-current' : '') + '" type="button" data-leader-id="' + escapeHtml(a.id) + '" data-leader-status="accepted">Одобрить</button>' +
+            '<button class="admin-btn admin-btn--fail' + (s === 'rejected' ? ' is-current' : '') + '" type="button" data-leader-id="' + escapeHtml(a.id) + '" data-leader-status="rejected">Отклонить</button>' +
+            (s !== 'new' ? '<button class="admin-btn" type="button" data-leader-id="' + escapeHtml(a.id) + '" data-leader-status="new">Сбросить</button>' : '') +
+          '</div>' +
+        '</header>' +
+        '<div class="admin-leader__grid">' +
+          '<div class="admin-leader__col">' +
+            '<div class="admin-leader__field"><span class="admin-leader__label">1. Ваше имя</span><p>' + escapeHtml(a.name || '—') + '</p></div>' +
+            '<div class="admin-leader__field"><span class="admin-leader__label">2. Игровой nickname</span><p><strong>' + escapeHtml(a.nickname || '—') + '</strong></p></div>' +
+            '<div class="admin-leader__field"><span class="admin-leader__label">9. VK</span><p class="admin-leader__vk">' + escapeHtml(a.vk || '—') + '</p></div>' +
+            '<div class="admin-leader__field"><span class="admin-leader__label">3. Расскажите о себе</span><p class="admin-leader__text">' + escapeHtml(a.about || '—') + '</p></div>' +
+          '</div>' +
+          '<div class="admin-leader__col">' +
+            '<div class="admin-leader__field"><span class="admin-leader__label">4. Улучшения для фракции</span><p class="admin-leader__text">' + escapeHtml(a.improvements || '—') + '</p></div>' +
+            '<div class="admin-leader__meta">' +
+              '<div><span class="admin-leader__label">5. Ознакомлен с правилами</span><p>' + escapeHtml(a.rulesAck || '—') + '</p></div>' +
+              '<div><span class="admin-leader__label">6. Опыт на лидерском посту</span><p>' + expHtml + '</p></div>' +
+              '<div><span class="admin-leader__label">7. Дневной онлайн</span><p>' + escapeHtml(a.online || '—') + '</p></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="admin-leader__shots">' +
+          '<figure class="admin-leader__shot-fig">' +
+            '<figcaption>8. Скриншот игровой статистики (/stats)</figcaption>' +
+            '<div class="admin-leader__shot" data-shot-key="' + escapeHtml(a.statsKey || '') + '" data-shot-title="Скриншот статистики /stats · ' + escapeHtml(a.nickname || '') + '">' +
+              '<span class="muted">Загрузка скриншота…</span>' +
+            '</div>' +
+          '</figure>' +
+          '<figure class="admin-leader__shot-fig">' +
+            '<figcaption>10. Трудовая книжка</figcaption>' +
+            '<div class="admin-leader__shot" data-shot-key="' + escapeHtml(a.bookKey || '') + '" data-shot-title="Трудовая книжка · ' + escapeHtml(a.nickname || '') + '">' +
+              '<span class="muted">Загрузка скриншота…</span>' +
+            '</div>' +
+          '</figure>' +
+        '</div>' +
+      '</article>';
+    }).join('') + '</div>';
+    hydrateLeaderShots();
+  }
+
   /* ------------------------- таблицы ------------------------- */
   function renderTable() {
     if (!state.allowed) return;
+    if (state.tab === 'leaders') {
+      renderLeaders();
+      return;
+    }
     if (state.tab === 'results') {
       var rows = filteredResults();
       if (!rows.length) {
@@ -522,7 +667,7 @@
 
   /* ------------------------- действия ------------------------- */
   function recomputeStats() {
-    var rs = state.data.results, as = state.data.applications;
+    var rs = state.data.results, as = state.data.applications, ls = state.data.leaders || [];
     state.data.stats = {
       results: rs.length,
       passed: rs.filter(function (r) { return r.passed; }).length,
@@ -530,11 +675,29 @@
       cancelled: rs.filter(function (r) { return r.cancelled; }).length,
       admitted: rs.filter(function (r) { return r.decision === 'admitted'; }).length,
       applications: as.length,
-      newApplications: as.filter(function (a) { return (a.status || 'new') === 'new'; }).length
+      newApplications: as.filter(function (a) { return (a.status || 'new') === 'new'; }).length,
+      leaders: ls.length,
+      newLeaders: ls.filter(function (a) { return (a.status || 'new') === 'new'; }).length
     };
   }
 
+  function openLightbox(src) {
+    if (!els.lightbox || !els.lightboxImg || !src) return;
+    els.lightboxImg.src = src;
+    els.lightbox.hidden = false;
+  }
+  function closeLightbox() {
+    if (!els.lightbox) return;
+    els.lightbox.hidden = true;
+    if (els.lightboxImg) els.lightboxImg.removeAttribute('src');
+  }
+
   function onTableClick(e) {
+    var shotImg = e.target.closest('.admin-leader__shot img');
+    if (shotImg) {
+      openLightbox(shotImg.src);
+      return;
+    }
     var saveBtn = e.target.closest('[data-user-save]');
     if (saveBtn) {
       saveUser(saveBtn.getAttribute('data-user-save'), saveBtn);
@@ -606,6 +769,42 @@
         appBtn.disabled = false;
         setNote('Ошибка: ' + err.message, true);
       });
+      return;
+    }
+    var leaderBtn = e.target.closest('[data-leader-id]');
+    if (leaderBtn) {
+      var lid = leaderBtn.getAttribute('data-leader-id');
+      var leaderSt = leaderBtn.getAttribute('data-leader-status');
+      var applyLeaderStatus = function () {
+        state.data.leaders.forEach(function (x) {
+          if (x.id === lid) { x.status = leaderSt; x.statusDate = new Date().toISOString(); }
+        });
+        recomputeStats();
+        renderAll();
+        setNote('Статус заявления ' + lid + ' обновлён: ' + (leaderSt === 'accepted' ? 'одобрено' : leaderSt === 'rejected' ? 'отклонено' : 'новое') + '.');
+      };
+      if (state.static) {
+        var lMap = lsRead('fbs_admin_leader_status', {});
+        if (leaderSt && leaderSt !== 'new') lMap[lid] = leaderSt; else delete lMap[lid];
+        lsWrite('fbs_admin_leader_status', lMap);
+        applyLeaderStatus();
+        if (window.FSBCloud) {
+          window.FSBCloud.read('leaders').then(function (doc) {
+            var items = (doc && Array.isArray(doc.items)) ? doc.items : [];
+            var found = false;
+            for (var i = 0; i < items.length; i++) {
+              if (items[i] && items[i].id === lid) { items[i].status = leaderSt; items[i].statusDate = new Date().toISOString(); found = true; }
+            }
+            if (found) window.FSBCloud.write('leaders', { items: items, updated: new Date().toISOString() });
+          });
+        }
+        return;
+      }
+      leaderBtn.disabled = true;
+      api('/api/admin/leader-status', { method: 'POST', body: { id: lid, status: leaderSt } }).then(applyLeaderStatus).catch(function (err) {
+        leaderBtn.disabled = false;
+        setNote('Ошибка: ' + err.message, true);
+      });
     }
   }
 
@@ -631,6 +830,15 @@
       filteredApplications().forEach(function (a) {
         var st = a.status === 'accepted' ? 'Принят' : a.status === 'rejected' ? 'Отклонён' : 'Новый';
         rows.push([a.id, formatDate(a.date), a.nickname || '', a.contact || a.icVk || '', a.age || a.icAge || '', a.divisionName || a.division || '', a.experience || '', a.hours || '', a.motivation || '', st]);
+      });
+    } else if (state.tab === 'leaders') {
+      filename = 'mvd-leaders.csv';
+      rows.push(['Номер', 'Дата', 'Имя', 'Игровой nickname', 'О себе', 'Улучшения для фракции', 'Ознакомлен с правилами', 'Опыт на лидерском посту', 'Детали опыта', 'Дневной онлайн', 'VK', 'Скриншот /stats', 'Трудовая книжка', 'Статус']);
+      filteredLeaders().forEach(function (a) {
+        var st = a.status === 'accepted' ? 'Одобрено' : a.status === 'rejected' ? 'Отклонено' : 'Новое';
+        rows.push([a.id, formatDate(a.date), a.name || '', a.nickname || '', a.about || '', a.improvements || '',
+          a.rulesAck || '', a.leaderExperience || '', a.leaderExperienceText || '', a.online || '', a.vk || '',
+          a.statsKey ? blobUrl(a.statsKey) : '', a.bookKey ? blobUrl(a.bookKey) : '', st]);
       });
     } else {
       filename = 'users-roles.csv';
@@ -682,6 +890,15 @@
   if (els.gate) {
     els.gate.addEventListener('click', function (e) {
       if (e.target.closest('[data-gate-retry]')) location.reload();
+    });
+  }
+
+  if (els.lightbox) {
+    els.lightbox.addEventListener('click', function (e) {
+      if (e.target === els.lightbox || (els.lightboxClose && e.target.closest('#adminLightboxClose'))) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !els.lightbox.hidden) closeLightbox();
     });
   }
 

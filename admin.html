@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=27">
-  <link rel="stylesheet" href="css/exam.css?v=27">
-  <link rel="stylesheet" href="css/admin.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/exam.css?v=28">
+  <link rel="stylesheet" href="css/admin.css?v=28">
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
 </head>
 <body class="exam-page">
@@ -38,7 +38,7 @@
       <div class="admin-head">
         <p class="eyebrow">Служебный доступ</p>
         <h1>Панель <span>офицера</span></h1>
-        <p>Результаты экзамена, заявления кандидатов, должности и теги разрешений. Доступ выдаётся по учётной записи: нужен тег <code>admin.access</code>, а для управления должностями — <code>users.manage</code>.</p>
+        <p>Результаты экзамена, заявления кандидатов, заявления на лидерский пост МВД, должности и теги разрешений. Доступ выдаётся по учётной записи: нужен тег <code>admin.access</code>, а для управления должностями — <code>users.manage</code>.</p>
       </div>
 
       <section id="adminGate" class="admin-gate" hidden></section>
@@ -52,6 +52,7 @@
           <div class="admin-tabs" role="tablist">
             <button class="admin-tab is-active" type="button" data-admin-tab="results">Результаты экзамена</button>
             <button class="admin-tab" type="button" data-admin-tab="applications">Заявления кандидатов</button>
+            <button class="admin-tab" type="button" data-admin-tab="leaders">Лидеры МВД</button>
             <button class="admin-tab" type="button" data-admin-tab="users" id="adminUsersTab" hidden>Пользователи и должности</button>
           </div>
           <div class="admin-tools">
@@ -65,10 +66,15 @@
         <div class="admin-panel">
           <div class="admin-table-wrap" id="adminTableWrap"></div>
         </div>
-        <p class="admin-note" id="adminNote">Данные обновляются с сервера. Решения и должности сохраняются в файлах <code>exam_results.json</code>, <code>applications.json</code> и <code>users.json</code> в папке <code>fbs-live-russia-data</code>.</p>
+        <p class="admin-note" id="adminNote">Данные обновляются с сервера. Решения и должности сохраняются в файлах <code>exam_results.json</code>, <code>applications.json</code>, <code>leader_applications.json</code> и <code>users.json</code> в папке <code>fbs-live-russia-data</code>.</p>
       </section>
     </div>
   </main>
+
+  <div class="admin-lightbox" id="adminLightbox" hidden>
+    <button class="admin-lightbox__close" type="button" id="adminLightboxClose" aria-label="Закрыть">×</button>
+    <img id="adminLightboxImg" alt="Скриншот из заявления">
+  </div>
 
   <footer class="exam-footer">
     <div class="container">
@@ -77,8 +83,8 @@
     </div>
   </footer>
 
-  <script src="js/cloud.js?v=27"></script>
-  <script src="js/auth.js?v=27"></script>
-  <script src="js/admin-page.js?v=27"></script>
+  <script src="js/cloud.js?v=28"></script>
+  <script src="js/auth.js?v=28"></script>
+  <script src="js/admin-page.js?v=28"></script>
 </body>
 </html>
