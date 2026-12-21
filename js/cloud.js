@@ -16,12 +16,11 @@
   var KEYS = {
     users: 'fsbportal_lr_users_7kQ2mX9vP4tR8wZ3nB6c',
     apps: 'fsbportal_lr_apps_4vN8sD2fG6hJ9kL1mP3q',
-    exams: 'fsbportal_lr_exams_2wE5rT8yU1iO4pA7sD9f',
-    leaders: 'fsbportal_lr_leaders_9mR4xT7wQ2pL5nV8sK3h'
+    exams: 'fsbportal_lr_exams_2wE5rT8yU1iO4pA7sD9f'
   };
 
   var KV_BASE = 'https://kvdb.io/7U8ZbF4VN7m9yXksqCCnNV/';
-  var KV_KEYS = { users: 'users', apps: 'apps', exams: 'exams', leaders: 'leaders' };
+  var KV_KEYS = { users: 'users', apps: 'apps', exams: 'exams' };
 
   var TIMEOUT_TEXTDB = 3000;
   var TIMEOUT_KV = 7000;
@@ -184,39 +183,6 @@
     write(name, fresh);
   }
 
-  /* ------------------------- вложения для заявлений (скриншоты) -------------------------
-     Изображения хранятся отдельными ключами kvdb.io (значение — data URL),
-     чтобы не раздувать основной документ leaders лимитом ~1 МБ. */
-  var BLOB_KEY_RE = /^[A-Za-z0-9_\-]{1,80}$/;
-
-  function putBlob(key, text) {
-    key = String(key || '');
-    if (!BLOB_KEY_RE.test(key)) return Promise.resolve(false);
-    return timedFetch(KV_BASE + key, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: String(text),
-      cache: 'no-store'
-    }, 20000).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return true;
-    }).catch(function () { return false; });
-  }
-
-  function getBlob(key) {
-    key = String(key || '');
-    if (!BLOB_KEY_RE.test(key)) return Promise.resolve(null);
-    return timedFetch(KV_BASE + key + '?_=' + Date.now(), { cache: 'no-store' }, 15000).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.text();
-    }).catch(function () { return null; });
-  }
-
-  function blobUrl(key) {
-    key = String(key || '');
-    return BLOB_KEY_RE.test(key) ? KV_BASE + key : '';
-  }
-
   /* ------------------------- публичный API ------------------------- */
   function read(name) {
     if (!KEYS[name]) return Promise.resolve(null);
@@ -250,8 +216,5 @@
     });
   }
 
-  window.FSBCloud = {
-    read: read, write: write, upsert: upsert, KEYS: KEYS,
-    putBlob: putBlob, getBlob: getBlob, blobUrl: blobUrl
-  };
+  window.FSBCloud = { read: read, write: write, upsert: upsert, KEYS: KEYS };
 })();
