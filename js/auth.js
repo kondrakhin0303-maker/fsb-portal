@@ -321,6 +321,7 @@
         });
       });
       staticUsers().forEach(function (u) {
+        if (findBuiltin(u.username)) return; /* не дублировать встроенные аккаунты */
         var role = u.role && ROLE_NAMES[u.role] ? u.role : 'citizen';
         out.push({
           username: u.username, email: u.email, created: u.created,
