@@ -199,8 +199,22 @@
   function pullUsers() {
     if (!cloudOn()) return Promise.resolve(null);
     return window.FSBCloud.read('users').then(function (doc) {
-      if (doc && Array.isArray(doc.users)) {
-        saveStaticUsers(mergeUsers(staticUsers(), doc.users));
+      var cloudList = (doc && Array.isArray(doc.users)) ? doc.users : [];
+      var localList = staticUsers();
+      var merged = mergeUsers(localList, cloudList);
+      saveStaticUsers(merged);
+      /* если в этом браузере есть аккаунты, которых ещё нет в облаке
+         (зарегистрированы до появления общей базы) — отправляем их в облако */
+      var cloudNames = {};
+      cloudList.forEach(function (u) { if (u && u.username) cloudNames[String(u.username).toLowerCase()] = true; });
+      var hasLocalOnly = merged.some(function (u) {
+        return u && u.username && !cloudNames[String(u.username).toLowerCase()];
+      });
+      if (hasLocalOnly) {
+        var out = (doc && typeof doc === 'object') ? doc : {};
+        out.users = merged;
+        out.updated = new Date().toISOString();
+        return window.FSBCloud.write('users', out).then(function () { return doc; });
       }
       return doc;
     });
@@ -427,13 +441,7 @@
       });
     }).catch(function () {
       state.staticMode = true;
-      if (cloudOn()) {
-        return window.FSBCloud.read('users').then(function (doc) {
-          if (doc && Array.isArray(doc.users)) saveStaticUsers(mergeUsers(staticUsers(), doc.users));
-          return staticMe();
-        });
-      }
-      return staticMe();
+      return pullUsers().then(function () { return staticMe(); });
     }).then(function (user) {
       applyUser(user);
       return user;
