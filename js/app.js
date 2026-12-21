@@ -1088,6 +1088,10 @@
       list.unshift(app);
       saveApplications(list);
       currentApp = app;
+      if (!sent && window.FSBCloud) {
+        /* публичная версия: отправляем рапорт в общую облачную базу для админки */
+        window.FSBCloud.upsert('apps', app, 'id');
+      }
 
       $('#successId').textContent = app.id;
       $('#successName').textContent = app.nickname;
@@ -1097,7 +1101,7 @@
       if (st) {
         st.textContent = sent
           ? 'отправлен офицеру. Дежурный офицер свяжется с вами во ВКонтакте в течение 48 часов.'
-          : 'сохранён в этом браузере. Чтобы отправить его офицеру, используйте Google Форму или ВКонтакте из раздела «Контакты».';
+          : 'сохранён в общей базе — офицер увидит его в админ-панели. Связаться также можно во ВКонтакте.';
       }
 
       form.hidden = true;

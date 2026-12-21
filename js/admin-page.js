@@ -89,6 +89,18 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
 
+  function mergeById(localList, cloudList) {
+    var map = {}, order = [];
+    function add(x) {
+      if (!x || !x.id) return;
+      if (!map[x.id]) order.push(x.id);
+      map[x.id] = x;
+    }
+    (Array.isArray(localList) ? localList : []).forEach(add);
+    (Array.isArray(cloudList) ? cloudList : []).forEach(add);
+    return order.map(function (id) { return map[id]; });
+  }
+
   function setNote(text, isError) {
     if (!els.note) return;
     els.note.textContent = text;
@@ -172,24 +184,29 @@
   function loadOverview(silent) {
     if (!state.allowed) return;
     if (state.static) {
-      var results = lsRead('fbs_exam_results', []);
-      var decisions = lsRead('fbs_admin_result_decisions', {});
-      if (!Array.isArray(results)) results = [];
-      results = results.map(function (r) {
-        if (r && decisions && decisions[r.id]) r.decision = decisions[r.id];
-        return r;
+      var cloud = window.FSBCloud || null;
+      var pApps = cloud ? cloud.read('apps') : Promise.resolve(null);
+      var pExams = cloud ? cloud.read('exams') : Promise.resolve(null);
+      Promise.all([pApps, pExams]).then(function (res) {
+        var cApps = (res[0] && Array.isArray(res[0].items)) ? res[0].items : [];
+        var cExams = (res[1] && Array.isArray(res[1].items)) ? res[1].items : [];
+        var results = mergeById(lsRead('fbs_exam_results', []), cExams);
+        var decisions = lsRead('fbs_admin_result_decisions', {});
+        results = results.map(function (r) {
+          if (r && decisions && decisions[r.id]) r.decision = decisions[r.id];
+          return r;
+        });
+        var apps = mergeById(lsRead('fbs_lr_applications', []), cApps);
+        var statuses = lsRead('fbs_admin_app_status', {});
+        apps = apps.map(function (x) {
+          if (x && statuses && statuses[x.id]) x.status = statuses[x.id];
+          return x;
+        });
+        state.data = { results: results, applications: apps, stats: {} };
+        recomputeStats();
+        renderAll();
+        if (!silent) setNote('Публичная версия: общая база (облако) + этот браузер.');
       });
-      var apps = lsRead('fbs_lr_applications', []);
-      var statuses = lsRead('fbs_admin_app_status', {});
-      if (!Array.isArray(apps)) apps = [];
-      apps = apps.map(function (x) {
-        if (x && statuses && statuses[x.id]) x.status = statuses[x.id];
-        return x;
-      });
-      state.data = { results: results, applications: apps, stats: {} };
-      recomputeStats();
-      renderAll();
-      if (!silent) setNote('Публичная версия: данные этого браузера (localStorage).');
       return;
     }
     api('/api/admin/overview').then(function (res) {
@@ -208,11 +225,13 @@
   function loadUsers(silent) {
     if (!state.allowed || !hasTag('users.manage')) return;
     if (state.static) {
-      state.users = window.FSBAuth.adminListUsers();
       state.roles = window.FSBAuth.roles();
       state.permissionTags = window.FSBAuth.permissionTags();
-      renderAll();
-      if (!silent) setNote('Пользователи этого браузера (localStorage).');
+      window.FSBAuth.adminListUsers().then(function (list) {
+        state.users = Array.isArray(list) ? list : [];
+        renderAll();
+        if (!silent) setNote('Пользователи: общая база (облако) + этот браузер.');
+      });
       return;
     }
     api('/api/admin/users').then(function (res) {
@@ -520,6 +539,14 @@
         if (decision) decMap[rid] = decision; else delete decMap[rid];
         lsWrite('fbs_admin_result_decisions', decMap);
         applyDecision();
+        if (window.FSBCloud) {
+          window.FSBCloud.read('exams').then(function (doc) {
+            var items = (doc && Array.isArray(doc.items)) ? doc.items : [];
+            var found = false;
+            for (var i = 0; i < items.length; i++) if (items[i] && items[i].id === rid) { items[i].decision = decision; found = true; }
+            if (found) window.FSBCloud.write('exams', { items: items, updated: new Date().toISOString() });
+          });
+        }
         return;
       }
       resBtn.disabled = true;
@@ -546,6 +573,14 @@
         if (status && status !== 'new') stMap[aid] = status; else delete stMap[aid];
         lsWrite('fbs_admin_app_status', stMap);
         applyStatus();
+        if (window.FSBCloud) {
+          window.FSBCloud.read('apps').then(function (doc) {
+            var items = (doc && Array.isArray(doc.items)) ? doc.items : [];
+            var found = false;
+            for (var i = 0; i < items.length; i++) if (items[i] && items[i].id === aid) { items[i].status = status; found = true; }
+            if (found) window.FSBCloud.write('apps', { items: items, updated: new Date().toISOString() });
+          });
+        }
         return;
       }
       appBtn.disabled = true;
@@ -621,6 +656,7 @@
       state.filter = 'all';
       state.search = '';
       els.search.value = '';
+      if (state.tab === 'users' && state.static) loadUsers(true);
       renderAll();
     });
   });

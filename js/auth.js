@@ -180,6 +180,40 @@
     };
   }
 
+  /* ------------------------- облако (публичная версия) ------------------------- */
+  function cloudOn() { return !!(window.FSBCloud && window.FSBCloud.read); }
+
+  function mergeUsers(localList, cloudList) {
+    var map = {}, order = [];
+    function add(u) {
+      if (!u || !u.username) return;
+      var k = String(u.username).toLowerCase();
+      if (!map[k]) order.push(k);
+      map[k] = u;
+    }
+    (localList || []).forEach(add);
+    (cloudList || []).forEach(add);
+    return order.map(function (k) { return map[k]; });
+  }
+
+  function pullUsers() {
+    if (!cloudOn()) return Promise.resolve(null);
+    return window.FSBCloud.read('users').then(function (doc) {
+      if (doc && Array.isArray(doc.users)) {
+        saveStaticUsers(mergeUsers(staticUsers(), doc.users));
+      }
+      return doc;
+    });
+  }
+
+  function pushUsers(extraDoc) {
+    if (!cloudOn()) return Promise.resolve(false);
+    var doc = extraDoc && typeof extraDoc === 'object' ? extraDoc : {};
+    doc.users = staticUsers();
+    doc.updated = new Date().toISOString();
+    return window.FSBCloud.write('users', doc);
+  }
+
   function staticMe() {
     var s = staticSession();
     if (!s || !s.username) return null;
@@ -205,27 +239,29 @@
     if (password.length < 6 || password.length > 72) {
       return Promise.reject(new Error('Пароль должен быть от 6 до 72 символов.'));
     }
-    var users = staticUsers();
-    var dup = users.some(function (u) {
-      return u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email;
-    }) || !!findBuiltin(username) || !!findBuiltin(email);
-    if (dup) return Promise.reject(new Error('Пользователь с таким именем или e-mail уже зарегистрирован.'));
-    var salt = newSalt();
-    return hashPass(password, salt).then(function (hash) {
-      var user = {
-        username: username,
-        email: email,
-        salt: salt,
-        hash: hash,
-        created: new Date().toISOString(),
-        role: 'citizen',
-        tags: [],
-        plain: password
-      };
-      users.push(user);
-      saveStaticUsers(users);
-      setStaticSession(user, true);
-      return toPublicUser(user);
+    return pullUsers().then(function (doc) {
+      var users = staticUsers();
+      var dup = users.some(function (u) {
+        return u.username.toLowerCase() === username.toLowerCase() || String(u.email || '').toLowerCase() === email;
+      }) || !!findBuiltin(username) || !!findBuiltin(email);
+      if (dup) throw new Error('Пользователь с таким именем или e-mail уже зарегистрирован.');
+      var salt = newSalt();
+      return hashPass(password, salt).then(function (hash) {
+        var user = {
+          username: username,
+          email: email,
+          salt: salt,
+          hash: hash,
+          created: new Date().toISOString(),
+          role: 'citizen',
+          tags: [],
+          plain: password
+        };
+        users.push(user);
+        saveStaticUsers(users);
+        setStaticSession(user, true);
+        return pushUsers(doc).then(function () { return toPublicUser(user); });
+      });
     });
   }
 
@@ -238,43 +274,48 @@
       setStaticSession(builtin, !!data.remember);
       return Promise.resolve(toPublicUser(builtin));
     }
-    var users = staticUsers();
-    var user = null;
-    users.forEach(function (u) {
-      if (u.username.toLowerCase() === login || u.email.toLowerCase() === login) user = u;
-    });
-    if (!user) return Promise.reject(new Error('Неверное имя пользователя или пароль.'));
-    return hashPass(password, user.salt || '').then(function (hash) {
-      if (hash !== user.hash) throw new Error('Неверное имя пользователя или пароль.');
-      if (!user.plain) {
-        user.plain = password;
-        saveStaticUsers(users);
-      }
-      setStaticSession(user, !!data.remember);
-      return toPublicUser(user);
+    return pullUsers().then(function () {
+      var users = staticUsers();
+      var user = null;
+      users.forEach(function (u) {
+        if (u.username.toLowerCase() === login || String(u.email || '').toLowerCase() === login) user = u;
+      });
+      if (!user) throw new Error('Неверное имя пользователя или пароль.');
+      return hashPass(password, user.salt || '').then(function (hash) {
+        if (hash !== user.hash) throw new Error('Неверное имя пользователя или пароль.');
+        if (!user.plain) {
+          user.plain = password;
+          saveStaticUsers(users);
+          pushUsers();
+        }
+        setStaticSession(user, !!data.remember);
+        return toPublicUser(user);
+      });
     });
   }
 
   /* ------------------------- админ-функции статического режима ------------------------- */
   function adminListUsers() {
-    var out = [];
-    BUILTIN_USERS.forEach(function (b) {
-      var e = effectiveBuiltin(b);
-      out.push({
-        username: e.username, email: e.email, created: e.created,
-        role: e.role, roleName: ROLE_NAMES[e.role] || 'Гражданин',
-        tags: Array.isArray(e.tags) ? e.tags : [], password: e.password || '', builtin: true
+    return pullUsers().then(function () {
+      var out = [];
+      BUILTIN_USERS.forEach(function (b) {
+        var e = effectiveBuiltin(b);
+        out.push({
+          username: e.username, email: e.email, created: e.created,
+          role: e.role, roleName: ROLE_NAMES[e.role] || 'Гражданин',
+          tags: Array.isArray(e.tags) ? e.tags : [], password: e.password || '', builtin: true
+        });
       });
-    });
-    staticUsers().forEach(function (u) {
-      var role = u.role && ROLE_NAMES[u.role] ? u.role : 'citizen';
-      out.push({
-        username: u.username, email: u.email, created: u.created,
-        role: role, roleName: ROLE_NAMES[role],
-        tags: Array.isArray(u.tags) ? u.tags : [], password: u.plain || '', builtin: false
+      staticUsers().forEach(function (u) {
+        var role = u.role && ROLE_NAMES[u.role] ? u.role : 'citizen';
+        out.push({
+          username: u.username, email: u.email, created: u.created,
+          role: role, roleName: ROLE_NAMES[role],
+          tags: Array.isArray(u.tags) ? u.tags : [], password: u.plain || '', builtin: false
+        });
       });
+      return out;
     });
-    return out;
   }
 
   function adminUpdateUser(data) {
@@ -287,55 +328,59 @@
     if (newPass && (newPass.length < 6 || newPass.length > 72)) {
       return Promise.reject(new Error('Пароль должен быть от 6 до 72 символов.'));
     }
-    var builtin = null;
-    BUILTIN_USERS.forEach(function (b) { if (b.username.toLowerCase() === username.toLowerCase()) builtin = b; });
-    if (builtin) {
-      var ovr = builtinOverrides();
-      var cur = effectiveBuiltin(builtin);
-      if (cur.tags.indexOf('users.manage') !== -1 && tags.indexOf('users.manage') === -1) {
-        var others = BUILTIN_USERS.filter(function (b) {
-          if (b.username === builtin.username) return false;
-          return effectiveBuiltin(b).tags.indexOf('users.manage') !== -1;
+    return pullUsers().then(function () {
+      var builtin = null;
+      BUILTIN_USERS.forEach(function (b) { if (b.username.toLowerCase() === username.toLowerCase()) builtin = b; });
+      if (builtin) {
+        var ovr = builtinOverrides();
+        var cur = effectiveBuiltin(builtin);
+        if (cur.tags.indexOf('users.manage') !== -1 && tags.indexOf('users.manage') === -1) {
+          var others = BUILTIN_USERS.filter(function (b) {
+            if (b.username === builtin.username) return false;
+            return effectiveBuiltin(b).tags.indexOf('users.manage') !== -1;
+          });
+          var locals = staticUsers().filter(function (u) { return (u.tags || []).indexOf('users.manage') !== -1; });
+          if (!others.length && !locals.length) throw new Error('Нельзя снять тег users.manage с последнего пользователя, который управляет должностями.');
+        }
+        ovr[builtin.username] = { role: role, tags: tags, password: newPass || cur.password };
+        writeJson(localStorage, BUILTIN_OVR_KEY, ovr);
+        var eff = effectiveBuiltin(builtin);
+        return {
+          username: eff.username, email: eff.email, created: eff.created,
+          role: eff.role, roleName: ROLE_NAMES[eff.role], tags: eff.tags, password: eff.password, builtin: true
+        };
+      }
+      var users = staticUsers();
+      var target = null;
+      users.forEach(function (u) { if (u.username.toLowerCase() === username.toLowerCase()) target = u; });
+      if (!target) throw new Error('Пользователь не найден.');
+      if ((target.tags || []).indexOf('users.manage') !== -1 && tags.indexOf('users.manage') === -1) {
+        var others2 = BUILTIN_USERS.filter(function (b) { return effectiveBuiltin(b).tags.indexOf('users.manage') !== -1; })
+          .concat(users.filter(function (u) { return u !== target && (u.tags || []).indexOf('users.manage') !== -1; }));
+        if (!others2.length) throw new Error('Нельзя снять тег users.manage с последнего пользователя, который управляет должностями.');
+      }
+      var finish = function (newSaltVal, newHashVal) {
+        target.role = role;
+        target.tags = tags;
+        if (newPass) {
+          target.salt = newSaltVal;
+          target.hash = newHashVal;
+          target.plain = newPass;
+        }
+        saveStaticUsers(users);
+        return pushUsers().then(function () {
+          return {
+            username: target.username, email: target.email, created: target.created,
+            role: role, roleName: ROLE_NAMES[role], tags: tags, password: target.plain || '', builtin: false
+          };
         });
-        var locals = staticUsers().filter(function (u) { return (u.tags || []).indexOf('users.manage') !== -1; });
-        if (!others.length && !locals.length) return Promise.reject(new Error('Нельзя снять тег users.manage с последнего пользователя, который управляет должностями.'));
-      }
-      ovr[builtin.username] = { role: role, tags: tags, password: newPass || cur.password };
-      writeJson(localStorage, BUILTIN_OVR_KEY, ovr);
-      var eff = effectiveBuiltin(builtin);
-      return Promise.resolve({
-        username: eff.username, email: eff.email, created: eff.created,
-        role: eff.role, roleName: ROLE_NAMES[eff.role], tags: eff.tags, password: eff.password, builtin: true
-      });
-    }
-    var users = staticUsers();
-    var target = null;
-    users.forEach(function (u) { if (u.username.toLowerCase() === username.toLowerCase()) target = u; });
-    if (!target) return Promise.reject(new Error('Пользователь не найден.'));
-    if ((target.tags || []).indexOf('users.manage') !== -1 && tags.indexOf('users.manage') === -1) {
-      var others2 = BUILTIN_USERS.filter(function (b) { return effectiveBuiltin(b).tags.indexOf('users.manage') !== -1; })
-        .concat(users.filter(function (u) { return u !== target && (u.tags || []).indexOf('users.manage') !== -1; }));
-      if (!others2.length) return Promise.reject(new Error('Нельзя снять тег users.manage с последнего пользователя, который управляет должностями.'));
-    }
-    var apply = function (newSaltVal, newHashVal) {
-      target.role = role;
-      target.tags = tags;
-      if (newPass) {
-        target.salt = newSaltVal;
-        target.hash = newHashVal;
-        target.plain = newPass;
-      }
-      saveStaticUsers(users);
-      return {
-        username: target.username, email: target.email, created: target.created,
-        role: role, roleName: ROLE_NAMES[role], tags: tags, password: target.plain || '', builtin: false
       };
-    };
-    if (newPass) {
-      var salt = newSalt();
-      return hashPass(newPass, salt).then(function (hash) { return apply(salt, hash); });
-    }
-    return Promise.resolve(apply(null, null));
+      if (newPass) {
+        var salt = newSalt();
+        return hashPass(newPass, salt).then(function (hash) { return finish(salt, hash); });
+      }
+      return finish(null, null);
+    });
   }
 
   /* ------------------------- серверный режим ------------------------- */
@@ -382,6 +427,12 @@
       });
     }).catch(function () {
       state.staticMode = true;
+      if (cloudOn()) {
+        return window.FSBCloud.read('users').then(function (doc) {
+          if (doc && Array.isArray(doc.users)) saveStaticUsers(mergeUsers(staticUsers(), doc.users));
+          return staticMe();
+        });
+      }
       return staticMe();
     }).then(function (user) {
       applyUser(user);

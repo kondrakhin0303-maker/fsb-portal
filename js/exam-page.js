@@ -499,6 +499,10 @@
       list.unshift(result);
       localStorage.setItem('fbs_exam_results', JSON.stringify(list.slice(0, 30)));
     } catch (e) {}
+    if (window.FSBCloud) {
+      /* публичная версия: результат экзамена уходит в общую облачную базу для админки */
+      window.FSBCloud.upsert('exams', result, 'id');
+    }
     renderResult(result);
     try { els.result.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
   }
