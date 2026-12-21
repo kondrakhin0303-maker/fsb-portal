@@ -145,7 +145,19 @@
       showGate('', 'Авторизация недоступна', 'Не удалось загрузить модуль входа.', '<a class="btn btn--ghost btn--sm" href="index.html">На главную</a>');
       return;
     }
+    if (!state.allowed) {
+      showGate('ФСБ', 'Проверка доступа', 'Проверяем учётную запись и права доступа…', '');
+    }
+    var settled = false;
+    var slowTimer = setTimeout(function () {
+      if (settled || state.allowed) return;
+      showGate('', 'Проверка затянулась',
+        'Не удалось быстро получить данные учётной записи — возможно, нет связи с общей базой. Проверьте интернет и попробуйте ещё раз.',
+        '<button class="btn btn--gold btn--sm" type="button" data-gate-retry>Повторить</button><a class="btn btn--ghost btn--sm" href="login.html">Войти</a><a class="btn btn--ghost btn--sm" href="index.html">На главную</a>');
+    }, 9000);
     auth.init().then(function (user) {
+      settled = true;
+      clearTimeout(slowTimer);
       state.user = user;
       state.static = !!auth.isStatic();
       if (!user) {
@@ -177,6 +189,12 @@
       loadOverview(true);
       if (canManage) loadUsers(true);
       renderAll();
+    }).catch(function (err) {
+      settled = true;
+      clearTimeout(slowTimer);
+      showGate('', 'Ошибка проверки доступа',
+        'Не удалось проверить учётную запись: ' + escapeHtml(err && err.message ? err.message : 'неизвестная ошибка') + '.',
+        '<button class="btn btn--gold btn--sm" type="button" data-gate-retry>Повторить</button><a class="btn btn--ghost btn--sm" href="index.html">На главную</a>');
     });
   }
 
@@ -660,6 +678,12 @@
       renderAll();
     });
   });
+
+  if (els.gate) {
+    els.gate.addEventListener('click', function (e) {
+      if (e.target.closest('[data-gate-retry]')) location.reload();
+    });
+  }
 
   /* авторизация и права: панель открывается после входа */
   applyAccess();

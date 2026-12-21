@@ -441,7 +441,23 @@
       });
     }).catch(function () {
       state.staticMode = true;
-      return pullUsers().then(function () { return staticMe(); });
+      /* сначала показываем пользователя из локального кэша, не дожидаясь облака:
+         на мобильной сети запрос к textdb.online может висеть до таймаута */
+      var quick = staticMe();
+      var refresh = pullUsers().then(function () {
+        var fresh = staticMe();
+        applyUser(fresh);
+        return fresh;
+      }, function () {
+        return quick;
+      });
+      if (quick) {
+        /* пользователь уже в кэше — открываем интерфейс сразу, облако догонит фоном */
+        applyUser(quick);
+        refresh.catch(function () {});
+        return quick;
+      }
+      return refresh;
     }).then(function (user) {
       applyUser(user);
       return user;
