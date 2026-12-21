@@ -183,7 +183,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-forgot]'), function (el) {
     el.addEventListener('click', function (e) {
       e.preventDefault();
-      showMsg('Восстановление пароля как на форуме Live Russia: обратитесь к офицеру академии в Discord или создайте новый аккаунт.', 'info');
+      showMsg('Восстановление пароля как на форуме Live Russia: обратитесь к офицеру академии во ВКонтакте или создайте новый аккаунт.', 'info');
     });
   });
 
