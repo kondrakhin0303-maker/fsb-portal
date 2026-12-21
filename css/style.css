@@ -3652,3 +3652,12 @@ ul, ol { padding: 0; list-style: none; }
   .academy__special { padding: 18px 16px; }
   .academy__special-grid { grid-template-columns: 1fr; }
 }
+
+/* Шапка на широких экранах: 9 пунктов меню + вход + кнопка помещаются в контейнер */
+@media (min-width: 1361px) {
+  .nav { gap: 0; }
+  .nav__link { padding: 9px 5px; font-size: .80rem; }
+  .nav .btn--sm { padding-left: 13px; padding-right: 13px; }
+  .nav .auth-nav { margin-left: 4px; gap: 4px; }
+  .nav .auth-nav a { padding: 7px 8px; }
+}

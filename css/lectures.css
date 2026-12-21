@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Страница «Лекции» — дополнения к theory.css
+   ========================================================================== */
+.lecture-purpose {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(214, 179, 106, .35);
+  border-radius: 14px;
+  background: linear-gradient(140deg, rgba(214, 179, 106, .10), rgba(6, 11, 20, .45));
+}
+.lecture-purpose__label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.lecture-purpose p {
+  margin: 0;
+  color: #c9d4e4;
+  font-size: .93rem;
+  line-height: 1.65;
+}
+.lecture-plan {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(6, 11, 20, .45);
+}
+.lecture-plan h4 {
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.lecture-plan ol {
+  margin: 0;
+  padding: 0 0 0 22px;
+  color: #c3cfdf;
+  font-size: .89rem;
+  line-height: 1.6;
+}
+.lecture-plan li { margin-bottom: 6px; }
+.lecture-plan li:last-child { margin-bottom: 0; }
+.lecture-plan li::marker {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: .82rem;
+}
